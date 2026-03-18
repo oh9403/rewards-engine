@@ -1,0 +1,890 @@
+/* ═══════════════════════════════════════════════════
+   GOLDEN BONUS BADGE — shown on all cashback cards during active journey
+   ═══════════════════════════════════════════════════ */
+.golden-bonus-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: linear-gradient(135deg, #ffc700, #ffe177);
+  color: #000; font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 6px;
+  z-index: 3; letter-spacing: 0.2px;
+  box-shadow: 0 2px 8px rgba(255,199,0,0.3);
+}
+/* Offset when timer tag occupies top-right on featured cards */
+.featured-card .golden-bonus-badge {
+  top: 36px;
+}
+/* Offset when timer occupies top-right on gold-border grid cards */
+.grid-card.gold-border .golden-bonus-badge {
+  top: 28px;
+}
+/* Offset when boost badge occupies top-right */
+.grid-card .boost-badge + .golden-bonus-badge {
+  top: 28px;
+}
+/* List card — right side near the image */
+.list-card .golden-bonus-badge {
+  top: 50%; right: 108px;
+  transform: translateY(-50%);
+}
+/* Coupon card — smaller badge */
+.coupon-card .golden-bonus-badge {
+  top: 4px; right: 4px;
+  font-size: 10px; padding: 3px 6px;
+}
+/* All Offers card — smaller badge */
+.alloffers-card .golden-bonus-badge {
+  font-size: 10px; padding: 3px 6px;
+}
+
+/* ─── GC Purple Bonus Badge ─── */
+.gc-bonus-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: linear-gradient(135deg, #7443f1, #9b6fff);
+  color: #fff; font-size: 11px; font-weight: 700;
+  padding: 4px 8px; border-radius: 6px;
+  z-index: 3; letter-spacing: 0.2px;
+  box-shadow: 0 2px 8px rgba(116,67,241,0.3);
+}
+.gc-featured-slide .gc-bonus-badge {
+  top: 12px; right: 12px;
+}
+.gc-popular-card .gc-bonus-badge {
+  top: 4px; right: 4px;
+  font-size: 10px; padding: 3px 6px;
+}
+.gc-all-card .gc-bonus-badge {
+  position: absolute; top: 8px; right: 0;
+  font-size: 10px; padding: 2px 6px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 1: POPULAR PRODUCTS — 173x228 cards, h-scroll
+   ═══════════════════════════════════════════════════ */
+.popular-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.popular-cards::-webkit-scrollbar { display: none; }
+.popular-card {
+  flex-shrink: 0; width: 173px; height: 228px;
+  background: var(--bg-card);
+  border: 1px solid #525266;
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative;
+  scroll-snap-align: start; cursor: pointer;
+}
+.popular-card-img {
+  width: 100%; height: 100%; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.popular-card-logo {
+  position: absolute; top: 11px; left: 11px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.popular-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.popular-card-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 10px 12px 12px;
+  background: linear-gradient(179.4deg, rgba(20,21,35,0.4) 0.38%, rgba(20,21,35,0.9) 81.79%, rgb(20,21,35) 110.71%);
+}
+.popular-card-name {
+  font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.popular-card-price-row {
+  display: flex; align-items: center; gap: 6px;
+}
+.popular-card-price {
+  font-size: 16px; font-weight: 600; color: var(--green);
+}
+.popular-card-old-price {
+  font-size: 12px; color: #8f929c; text-decoration: line-through;
+}
+.popular-card-save {
+  display: inline-flex; align-items: center;
+  background: var(--green-10); padding: 2px 6px;
+  border-radius: 4px; font-size: 10px; font-weight: 600;
+  color: var(--green);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 2: FULL-WIDTH CAROUSEL — 326x258 gold-bordered
+   ═══════════════════════════════════════════════════ */
+.featured-carousel {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+  position: relative;
+}
+.featured-carousel::-webkit-scrollbar { display: none; }
+.featured-card {
+  flex-shrink: 0; width: 326px; height: 258px;
+  background: var(--bg-card);
+  border: 1px solid #fde031;
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative;
+  scroll-snap-align: start;
+}
+.featured-card-img {
+  width: 100%; height: 210px; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.featured-card-logo {
+  position: absolute; top: 12px; left: 12px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.featured-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.featured-card-tag {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(135deg, #ffc700, #ffe177);
+  padding: 6px 10px;
+  border-radius: 0 12px 0 12px;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: #000;
+}
+.featured-card-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 12px 12px;
+  background: linear-gradient(to bottom, rgba(20,21,35,0) 0%, #141523 11%);
+}
+.featured-card-brand {
+  font-size: 16px; font-weight: 600; letter-spacing: 0.32px; line-height: 24px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.featured-card-reward-row {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 20px; margin-bottom: 2px;
+}
+.featured-card-reward-row .featured-card-reward,
+.featured-card-reward-row .featured-card-old-price {
+  display: flex; align-items: center; gap: 4px;
+}
+.featured-card-reward {
+  font-size: 12px; font-weight: 600; color: #fff; letter-spacing: 0.24px; line-height: 18px;
+}
+.featured-card-old-price {
+  font-size: 12px; color: #8f929c; text-decoration: line-through;
+}
+.featured-card-code-tag {
+  display: inline-flex; align-items: center;
+  background: #00bf66; color: #141523; padding: 2.5px 8px;
+  border-radius: 100px; font-size: 10px; font-weight: 500;
+  margin-left: auto;
+}
+.featured-card-desc {
+  font-size: 12px; color: #bfc1c6; margin-bottom: 4px;
+  letter-spacing: 0.24px; line-height: 18px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.featured-card-cta {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 9px 14px;
+  background: linear-gradient(154deg, #ffc700 16.7%, #ffe177 42.7%, #ffc700 81.6%, #fff6d6 163.2%);
+  color: #000; font-family: var(--font); font-size: 12px; font-weight: 600;
+  border: none; border-radius: 4px; cursor: pointer;
+  letter-spacing: 0.24px;
+}
+.featured-carousel-wrapper {
+  position: relative; margin-top: 24px;
+}
+.featured-carousel-wrapper::before,
+.featured-carousel-wrapper::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 32px;
+  z-index: 2; pointer-events: none;
+}
+.featured-carousel-wrapper::before {
+  left: 0; background: linear-gradient(to right, #141523, transparent);
+}
+.featured-carousel-wrapper::after {
+  right: 0; background: linear-gradient(to left, #141523, transparent);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 4: LIMITED DEALS — 2-col grid, 173x228
+   ═══════════════════════════════════════════════════ */
+.grid-cards-2col {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  padding: 0 16px;
+}
+.grid-card {
+  width: 100%; height: 228px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative; cursor: pointer;
+}
+.grid-card.gold-border { border-color: var(--border-card-gold); }
+.grid-card-img {
+  width: 100%; height: 190px; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.grid-card-logo {
+  position: absolute; top: 8px; left: 8px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.grid-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.grid-card-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 12px 12px;
+  background: linear-gradient(to bottom, rgba(20,21,35,0) 0%, #141523 15%);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.grid-card-timer {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(136deg, #ffc700 16.7%, #ffe177 42.7%, #ffc700 81.6%, #fff6d6 163.2%);
+  padding: 2.5px 8px; border-radius: 0 12px 0 12px;
+  font-size: 10px; font-weight: 500; color: #141523;
+  letter-spacing: 0.2px; line-height: 15px;
+  z-index: 2; display: flex; align-items: center; gap: 4px;
+}
+.grid-card-code {
+  display: inline-block;
+  background: #00bf66; color: #141523;
+  padding: 2.5px 8px; border-radius: 100px;
+  font-size: 10px; font-weight: 500; margin-bottom: 4px;
+}
+.grid-card-name {
+  font-size: 12px; font-weight: 600; line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.grid-card-reward {
+  font-size: 10px; color: var(--text-secondary); line-height: 16px;
+}
+.grid-card-reward strong { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.view-more-card {
+  width: 100%; height: 228px; background: var(--bg-surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card); overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);
+}
+.view-more-card .chest { font-size: 40px; }
+
+/* ═══════════════════════════════════════════════════
+   BOOSTED DEALS — green badge + multiplier pills
+   ═══════════════════════════════════════════════════ */
+.boosted-section {
+  padding: 24px 0;
+}
+.boosted-section .section-header { padding: 0 16px; }
+.boosted-section .grid-cards-2col { padding: 0 16px; }
+.boosted-pills {
+  display: flex; gap: 8px; padding: 0 16px; margin-bottom: 12px;
+}
+.boosted-pill {
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px 16px; border-radius: 100px;
+  background: rgba(1,214,118,0.08); border: 1px solid rgba(1,214,118,0.2);
+  color: var(--green); font-family: var(--font); font-size: 12px; font-weight: 600;
+  cursor: pointer;
+}
+.boosted-pill.active {
+  background: var(--green); color: #000;
+  border-color: var(--green);
+}
+.boost-badge {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(135deg, var(--green), #00e68a);
+  color: #000; font-size: 10px; font-weight: 700;
+  padding: 4px 10px; border-radius: 0 12px 0 12px;
+  z-index: 2; letter-spacing: 0.3px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 6: YOUR FAVORITES — 330x74 list cards
+   ═══════════════════════════════════════════════════ */
+.list-card {
+  display: flex; align-items: center;
+  width: 330px; height: 74px;
+  background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card); padding-left: 8px;
+  overflow: hidden; cursor: pointer; position: relative;
+}
+.list-card.gold-border { border-color: #ffc700; }
+.list-card-logo {
+  width: 48px; height: 48px; border-radius: 8px;
+  background: var(--bg-surface); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin: 8px;
+}
+.list-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.list-card-details { flex: 1; min-width: 0; padding: 0 8px; }
+.list-card-name { font-size: 12px; font-weight: 400; line-height: 18px; margin-bottom: 2px; }
+.list-card-reward { display: flex; align-items: baseline; gap: 4px; }
+.list-card-reward-label { font-size: 10px; font-weight: 400; color: var(--text-secondary); }
+.list-card-reward-val { font-size: 12px; font-weight: 600; }
+.list-card-tag {
+  display: inline-block; margin-top: 4px;
+  background: #00bf66; color: #fff;
+  padding: 2.5px 8px; border-radius: 100px;
+  font-size: 10px; font-weight: 500;
+}
+.list-card-special-tag {
+  position: absolute; top: 0; right: 100px;
+  background: linear-gradient(135deg, #ffc700, #ffe177);
+  padding: 3px 8px; border-radius: 0 0 8px 8px;
+  font-size: 9px; font-weight: 600; color: #000;
+  display: flex; align-items: center; gap: 3px;
+}
+.list-card-img {
+  width: 100px; height: 74px; object-fit: cover; flex-shrink: 0;
+  background: var(--bg-surface); display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 30%);
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+/* ═══════════════════════════════════════════════════
+   SECTION 7: INSTANT CASHBACK — 2-col wrap, bg #252539
+   ═══════════════════════════════════════════════════ */
+.coupon-cards { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px; }
+.coupon-card {
+  width: calc(50% - 6px);
+  background: #252539;
+  border-radius: var(--radius-card); padding: 8px;
+  cursor: pointer; position: relative;
+}
+.coupon-card-img {
+  width: 100%; aspect-ratio: 157/95;
+  border-radius: 8px; object-fit: cover;
+  background: var(--bg-card); margin-bottom: 8px;
+  overflow: hidden;
+}
+.coupon-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.coupon-card-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.coupon-card-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.coupon-card-cashback {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.coupon-card-cashback .lightning {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+.coupon-card-cashback .pill {
+  background: var(--green-10); padding: 2px 8px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; color: var(--green-cashback);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 10: ALL OFFERS — 3x3 grid, 111x175
+   ═══════════════════════════════════════════════════ */
+.alloffers-grid { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px; }
+.alloffers-card {
+  width: 111px; height: 175px;
+  background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card);
+  overflow: hidden; cursor: pointer; position: relative;
+}
+.alloffers-card-img {
+  width: calc(100% + 2px); height: 140px; object-fit: cover;
+  margin: -1px -1px 0 -1px;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  position: relative;
+}
+.alloffers-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.alloffers-card-logo {
+  position: absolute; top: 7px; left: 7px;
+  width: 40px; height: 40px; border-radius: 8px;
+  overflow: hidden; z-index: 2;
+}
+.alloffers-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.alloffers-card-gradient {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+  background: linear-gradient(to top, var(--bg-card), transparent);
+}
+.alloffers-card-code {
+  position: absolute; bottom: 38px; left: 6px;
+  display: inline-flex; background: #00bf66; color: #fff;
+  padding: 2px 6px; border-radius: 100px;
+  font-size: 9px; font-weight: 500;
+}
+.alloffers-card-info { padding: 4px 8px 6px; }
+.alloffers-card-name { font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alloffers-card-reward { font-size: 10px; color: var(--text-secondary); }
+.alloffers-card-reward strong { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════
+   TOP CASHBACK — 165x130 h-scroll cards
+   ═══════════════════════════════════════════════════ */
+.top-cashback-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.top-cashback-cards::-webkit-scrollbar { display: none; }
+.top-cashback-card {
+  flex-shrink: 0; width: 165px; height: 130px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 16px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; cursor: pointer;
+  scroll-snap-align: start;
+}
+.top-cashback-card-logo {
+  width: 48px; height: 48px; border-radius: 12px;
+  overflow: hidden; margin-bottom: 8px;
+}
+.top-cashback-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.top-cashback-card-name {
+  font-size: 12px; font-weight: 500; line-height: 16px;
+  color: var(--text-primary); margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.top-cashback-card-reward {
+  font-size: 12px; font-weight: 600; color: var(--green);
+}
+
+/* ═══════════════════════════════════════════════════
+   TODAY'S TOP DEALS — featured 358x258 + grid 173x228
+   ═══════════════════════════════════════════════════ */
+.todays-deals-section {
+  padding: 0 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.todays-deals-featured {
+  width: 100%; height: 258px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative; cursor: pointer;
+}
+.todays-deals-featured-img {
+  width: 100%; height: 100%; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.todays-deals-featured-logo {
+  position: absolute; top: 12px; left: 12px;
+  width: 64px; height: 64px; border-radius: 16px;
+  overflow: hidden; z-index: 2;
+}
+.todays-deals-featured-logo img { width: 100%; height: 100%; object-fit: cover; }
+.todays-deals-featured-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px;
+  background: linear-gradient(179.4deg, rgba(20,21,35,0.2) 0.38%, rgba(20,21,35,0.9) 60%, rgb(20,21,35) 100%);
+}
+.todays-deals-featured-name {
+  font-size: 16px; font-weight: 600; line-height: 24px;
+  margin-bottom: 4px;
+}
+.todays-deals-featured-reward {
+  display: flex; align-items: center; gap: 8px;
+}
+.todays-deals-featured-reward .reward-val {
+  font-size: 14px; font-weight: 600; color: var(--green);
+}
+.todays-deals-featured-reward .reward-old {
+  font-size: 12px; color: #8f929c; text-decoration: line-through;
+}
+.todays-deals-featured-reward .reward-code {
+  display: inline-flex; align-items: center;
+  background: #00bf66; color: #141523; padding: 2.5px 8px;
+  border-radius: 100px; font-size: 10px; font-weight: 500;
+  margin-left: auto;
+}
+.todays-deals-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+}
+
+/* ═══════════════════════════════════════════════════
+   TIME-LIMITED DEALS — 173x228, gold border, timer banner
+   ═══════════════════════════════════════════════════ */
+.time-limited-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.time-limited-cards::-webkit-scrollbar { display: none; }
+.time-limited-card {
+  flex-shrink: 0; width: 173px; height: 228px;
+  background: var(--bg-card);
+  border: 1px solid var(--gold-deal);
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative; cursor: pointer;
+  scroll-snap-align: start;
+}
+.time-limited-card-img {
+  width: 100%; height: 100%; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.time-limited-card-logo {
+  position: absolute; top: 11px; left: 11px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.time-limited-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.time-limited-card-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; flex-direction: column;
+}
+.time-limited-card-info {
+  padding: 8px 12px 8px;
+  background: linear-gradient(179.4deg, rgba(20,21,35,0.4) 0.38%, rgba(20,21,35,0.95) 50%, rgb(20,21,35) 100%);
+}
+.time-limited-card-name {
+  font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.time-limited-card-reward {
+  font-size: 10px; color: var(--text-secondary);
+}
+.time-limited-card-reward strong {
+  font-size: 12px; font-weight: 600; color: var(--text-primary);
+}
+.time-limited-card-timer {
+  width: 100%; padding: 6px 0;
+  background: linear-gradient(136deg, var(--gold-deal-banner) 0%, #ffd70d 50%, var(--gold-deal-banner) 100%);
+  text-align: center;
+  font-size: 11px; font-weight: 600; color: #000;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  letter-spacing: 0.2px;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS (Home) — 165x128 h-scroll cards
+   ═══════════════════════════════════════════════════ */
+.giftcard-home-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.giftcard-home-cards::-webkit-scrollbar { display: none; }
+.giftcard-home-card {
+  flex-shrink: 0; width: 165px; height: 128px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 16px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; cursor: pointer;
+  scroll-snap-align: start;
+}
+.giftcard-home-card-logo {
+  width: 48px; height: 48px; border-radius: 12px;
+  overflow: hidden; margin-bottom: 8px;
+}
+.giftcard-home-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.giftcard-home-card-name {
+  font-size: 12px; font-weight: 500; line-height: 16px;
+  color: var(--text-primary); margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.giftcard-home-card-reward {
+  font-size: 12px; font-weight: 600; color: var(--lightblue);
+}
+
+/* ═══════════════════════════════════════════════════
+   PREVIOUSLY SHOPPED — 36px logo chip pills
+   ═══════════════════════════════════════════════════ */
+.prev-shopped-row {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 0 16px;
+}
+.prev-shopped-row::-webkit-scrollbar { display: none; }
+.prev-shopped-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 32px; padding: 6px 14px 6px 6px;
+  white-space: nowrap; font-size: 12px; font-weight: 500;
+  cursor: pointer; flex-shrink: 0;
+}
+.prev-shopped-chip .ps-logo {
+  width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  flex-shrink: 0;
+}
+.prev-shopped-chip .ps-logo img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — Search Bar
+   ═══════════════════════════════════════════════════ */
+.gc-search-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 32px; padding: 12px 16px;
+  cursor: pointer;
+}
+.gc-search-bar svg { flex-shrink: 0; opacity: 0.5; }
+.gc-search-placeholder {
+  font-size: 14px; color: var(--text-secondary); font-weight: 400;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — My Gift Cards row
+   ═══════════════════════════════════════════════════ */
+.gc-my-cards-scroll {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.gc-my-cards-scroll::-webkit-scrollbar { display: none; }
+.gc-my-card {
+  flex-shrink: 0; width: 70px;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; cursor: pointer; scroll-snap-align: start;
+}
+.gc-my-card-logo {
+  width: 70px; height: 70px; border-radius: 12px;
+  overflow: hidden; background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+}
+.gc-my-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.gc-my-card-amount {
+  font-size: 11px; font-weight: 500; color: var(--text-secondary);
+  text-align: center;
+}
+.gc-my-card-all .gc-my-card-logo {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — Featured Carousel
+   ═══════════════════════════════════════════════════ */
+.gc-featured-wrapper {
+  padding: 20px 0 8px; position: relative;
+}
+.gc-featured-carousel {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+.gc-featured-carousel::-webkit-scrollbar { display: none; }
+.gc-featured-slide {
+  flex-shrink: 0; width: 340px; height: 180px;
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative;
+  cursor: pointer; scroll-snap-align: start;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+}
+.gc-featured-slide-bg {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.gc-featured-slide-bg img {
+  width: 60%; height: 60%; object-fit: contain;
+  opacity: 0.12; filter: blur(2px);
+}
+.gc-featured-boosted {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--green); color: #000;
+  font-size: 10px; font-weight: 700; padding: 3px 10px;
+  border-radius: 100px; letter-spacing: 0.3px;
+  z-index: 2; display: flex; align-items: center; gap: 4px;
+}
+.gc-boosted-dot {
+  display: inline-block; width: 6px; height: 6px;
+  border-radius: 50%; background: #ff9500;
+}
+.gc-featured-slide-info {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 16px;
+  background: linear-gradient(to top, rgba(20,21,35,0.95) 0%, rgba(20,21,35,0.6) 70%, transparent 100%);
+  display: flex; align-items: center; gap: 12px;
+  z-index: 1;
+}
+.gc-featured-slide-logo {
+  width: 44px; height: 44px; border-radius: 10px;
+  overflow: hidden; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.gc-featured-slide-logo img { width: 100%; height: 100%; object-fit: cover; }
+.gc-featured-slide-text { flex: 1; min-width: 0; }
+.gc-featured-slide-name {
+  font-size: 14px; font-weight: 600; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gc-featured-slide-location {
+  font-size: 11px; color: var(--text-secondary); font-weight: 400;
+}
+.gc-featured-slide-cashback {
+  position: absolute; bottom: 16px; left: 72px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--green);
+}
+.gc-lightning-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--green); color: #000; font-size: 10px;
+}
+
+/* Dot indicators */
+.gc-featured-dots {
+  display: flex; justify-content: center; gap: 6px;
+  padding: 12px 0 0;
+}
+.gc-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.2s;
+}
+.gc-dot.active {
+  width: 20px; border-radius: 3px;
+  background: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — Popular 2-col grid
+   ═══════════════════════════════════════════════════ */
+.gc-popular-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  padding: 0 16px;
+}
+.gc-popular-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  overflow: hidden; cursor: pointer;
+  position: relative;
+}
+.gc-popular-card-img {
+  width: 100%; aspect-ratio: 1;
+  background: var(--bg-surface);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+  padding: 20px;
+}
+.gc-popular-card-img img {
+  width: 100%; height: 100%; object-fit: contain;
+}
+.gc-popular-boosted {
+  position: absolute; top: 8px; left: 8px;
+  background: #ff9500; color: #000;
+  font-size: 10px; font-weight: 700; padding: 3px 8px;
+  border-radius: 100px; display: flex; align-items: center; gap: 4px;
+}
+.gc-popular-card-info { padding: 10px 12px 14px; }
+.gc-popular-card-name {
+  font-size: 13px; font-weight: 700; line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.gc-popular-card-location {
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;
+}
+.gc-popular-card-cashback {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; color: var(--green);
+}
+.gc-popular-view-all {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.gc-view-all-text {
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  text-align: center; padding: 16px 8px;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — All Gift Cards list
+   ═══════════════════════════════════════════════════ */
+.gc-all-list {
+  display: flex; flex-direction: column; gap: 0;
+  padding: 0 16px;
+}
+.gc-all-card + .gc-all-card {
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.gc-all-card {
+  display: flex; align-items: center; gap: 14px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 0; cursor: pointer;
+  position: relative;
+}
+.gc-all-card-logo {
+  width: 90px; height: 68px; border-radius: 12px;
+  overflow: hidden; flex-shrink: 0;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px;
+}
+.gc-all-card-logo img { width: 100%; height: 100%; object-fit: contain; }
+.gc-all-card-info {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.gc-all-card-name {
+  font-size: 14px; font-weight: 700; line-height: 20px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gc-all-card-location {
+  font-size: 12px; color: var(--text-secondary); font-weight: 400;
+  margin-bottom: 4px;
+}
+.gc-all-card-cashback {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 600; color: var(--green);
+}
+
+/* Count badge */
+.gc-count-badge {
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  margin-left: 4px;
+}
+
+/* ═══════════════════════════════════════════════════
+   GIFT CARDS PAGE — Search Overlay
+   ═══════════════════════════════════════════════════ */
+.gc-search-overlay {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+  width: 390px; height: 100vh; height: 100dvh;
+  background: var(--bg-page);
+  z-index: 200;
+  display: none; flex-direction: column;
+}
+.gc-search-overlay.active { display: flex; }
+.gc-search-overlay-header {
+  padding: 16px; flex-shrink: 0;
+}
+.gc-search-input-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 32px; padding: 10px 16px;
+}
+.gc-search-input-row svg { flex-shrink: 0; opacity: 0.5; }
+.gc-search-input-row input {
+  background: none; border: none; outline: none;
+  color: var(--text-primary); font-family: var(--font);
+  font-size: 14px; flex: 1; min-width: 0;
+}
+.gc-search-input-row input::placeholder { color: var(--text-secondary); }
+.gc-search-close {
+  background: none; border: none; color: var(--text-primary);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: var(--font); white-space: nowrap;
+  text-decoration: underline;
+}
+.gc-search-body {
+  flex: 1; overflow-y: auto; padding: 0;
+}
+.gc-search-recent { padding: 0 16px 16px; }
+.gc-search-recent-title {
+  font-size: 14px; font-weight: 700; color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.gc-search-results {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 0 16px;
+}
+.gc-search-no-results {
+  padding: 40px 16px; text-align: center;
+  font-size: 14px; color: var(--text-secondary);
+}
+

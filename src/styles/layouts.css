@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════
+   SECTION 5: TRENDING — 2-row h-scroll 173x228
+   ═══════════════════════════════════════════════════ */
+.trending-section {
+  background: #141523; padding: 24px 0;
+}
+.trending-section .section-header { padding: 0 16px; margin-bottom: 8px; }
+.trending-info-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(5,159,219,0.1); color: #b7e9fd;
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 10px; font-weight: 500;
+  margin: 0 16px 12px;
+}
+.trending-rows { display: flex; flex-direction: column; gap: 12px; }
+.trending-row {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.trending-row::-webkit-scrollbar { display: none; }
+.trending-row .grid-card {
+  flex-shrink: 0; scroll-snap-align: start; width: 173px;
+}
+.hscroll-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.hscroll-cards::-webkit-scrollbar { display: none; }
+.hscroll-cards .grid-card {
+  flex-shrink: 0; scroll-snap-align: start; width: 173px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 6: YOUR FAVORITES — 2-col h-scroll wrapper
+   ═══════════════════════════════════════════════════ */
+.favorites-section {
+  background: #12121d; border-radius: 12px;
+  padding: 24px 16px; margin: 0 16px; overflow: hidden;
+}
+.favorites-section .section-header { padding: 0; margin-bottom: 12px; }
+.favorites-scroll {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0;
+}
+.favorites-scroll::-webkit-scrollbar { display: none; }
+.favorites-col {
+  display: flex; flex-direction: column; gap: 24px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 9: CATEGORIES — 2-col wrap
+   ═══════════════════════════════════════════════════ */
+.category-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0 16px;
+}
+.category-item {
+  width: calc(50% - 4px);
+  background: #252539; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card);
+  padding: 16px 12px; display: flex; align-items: center; gap: 12px;
+  opacity: 0.8; cursor: pointer;
+  font-size: 12px; font-weight: 500;
+}
+.category-item .cat-icon {
+  width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* For Cashback/GC pages — 3-col grid */
+.grid-cards-3col {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  padding: 0 16px;
+}
+.list-cards-vert { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
+.list-cards-vert .list-card { width: 100%; }

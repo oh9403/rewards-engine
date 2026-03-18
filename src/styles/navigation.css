@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════
+   NAVIGATION — Top navbar, bottom nav, menu pills, product pills
+   ═══════════════════════════════════════════════════ */
+
+/* TOP NAVBAR */
+.top-navbar {
+  background: var(--bg-navbar);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 16px;
+}
+.nav-stats { display: flex; gap: 8px; }
+.stat-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 100px;
+  font-size: 14px; font-weight: 500;
+}
+.stat-streak { background: linear-gradient(135deg, rgba(255,107,53,0.04), rgba(255,107,53,0.10)); }
+.stat-streak .stat-icon { color: #ff6b35; }
+.stat-earnings { background: linear-gradient(135deg, rgba(1,214,118,0.04), rgba(1,214,118,0.08)); }
+.stat-earnings .stat-val { color: var(--green); }
+.stat-tickets { background: var(--bg-surface); }
+.stat-val { font-weight: 500; }
+.nav-bell {
+  width: 40px; height: 40px; display: flex; align-items: center;
+  justify-content: center; position: relative; cursor: pointer;
+}
+.bell-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+}
+
+/* HORIZONTAL MENU PILLS */
+.horiz-menu { display: flex; gap: 8px; padding: 16px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.menu-pill {
+  padding: 8px 24px; border-radius: 100px;
+  font-size: 12px; font-weight: 500; line-height: 20px;
+  height: 36px; display: flex; align-items: center;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap; border: none; font-family: var(--font);
+}
+.menu-pill.active { background: var(--green); color: #000; font-weight: 600; border: none; }
+.menu-search-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #1e1e2e; display: flex;
+  align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer;
+}
+.menu-pill:not(.active) { background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.08); }
+
+/* PRODUCT PAGE HEADER (Cashback & Gift Cards) */
+.product-header { padding: 16px 12px; display: flex; align-items: center; gap: 12px; }
+.product-search-icon {
+  width: 35px; height: 35px; border-radius: 50%;
+  background: var(--bg-surface); display: flex;
+  align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+}
+.product-pills { display: flex; gap: 12px; flex: 1; overflow-x: auto; }
+.product-pill {
+  height: 35px; padding: 0 16px; border-radius: 100px;
+  font-size: 14px; font-weight: 400; line-height: 1;
+  display: flex; align-items: center;
+  cursor: pointer; white-space: nowrap;
+  border: none; font-family: var(--font);
+}
+.product-pill.active { background: var(--green-10); color: var(--green); font-weight: 400; }
+.product-pill:not(.active) { background: var(--bg-surface); color: var(--text-primary); }
+
+/* BOTTOM NAVBAR */
+.bottom-nav {
+  position: sticky; bottom: 0;
+  background: var(--bg-bottom-nav);
+  border-top: 1px solid var(--border-nav);
+  display: flex; width: 390px;
+  height: 73px; z-index: 100;
+}
+.nav-tab {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 12px 0 8px;
+  cursor: pointer; position: relative;
+  color: var(--text-muted); font-size: 10px; font-weight: 500;
+  border: none; background: none; font-family: var(--font);
+}
+.nav-tab.active { color: var(--green); }
+.nav-tab svg { width: 24px; height: 24px; }
+.nav-tab-badge {
+  position: absolute; top: 6px; right: calc(50% - 20px);
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--green); font-size: 9px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; color: #000;
+}

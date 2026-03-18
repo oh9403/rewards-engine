@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Freecash – Bonus Engine Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+
+<!-- STATE SWITCHER (prototype controls) -->
+<div class="state-switcher">
+  <div class="state-switcher-row">
+    <label class="state-switcher-label">CB Journey</label>
+    <select class="state-switcher-select" data-journey="cb" onchange="setCbJourneyState(this.value)">
+      <option value="not-started">Not Started (0/3)</option>
+      <option value="progress-1">Progress 1/3</option>
+      <option value="progress-2">Progress 2/3</option>
+      <option value="completed">Completed (3/3)</option>
+    </select>
+  </div>
+  <div class="state-switcher-row">
+    <label class="state-switcher-label">GC Journey</label>
+    <select class="state-switcher-select" data-journey="gc" onchange="setGcJourneyState(this.value)">
+      <option value="not-started">Not Started (0/3)</option>
+      <option value="progress-1">Progress 1/3</option>
+      <option value="progress-2">Progress 2/3</option>
+      <option value="completed">Completed (3/3)</option>
+    </select>
+  </div>
+  <div class="state-switcher-row">
+    <label class="state-switcher-label">Quest Style</label>
+    <select class="state-switcher-select" data-quest-variant onchange="setQuestVariant(this.value)">
+      <option value="A">A: Milestone Row</option>
+      <option value="B">B: Progress Ring</option>
+      <option value="C">C: Vertical Timeline</option>
+      <option value="D">D: Task List</option>
+      <option value="E">E: Compact Bar</option>
+      <option value="F">F: Original</option>
+    </select>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+
+  <!-- TOP NAVBAR -->
+  <div class="top-navbar">
+    <div class="nav-left">
+      <div class="avatar">D</div>
+      <div class="nav-stats">
+        <div class="stat-chip stat-streak"><span class="stat-icon">🔥</span><span class="stat-val">7</span></div>
+        <div class="stat-chip stat-earnings"><span class="stat-val" style="color:var(--green)">$</span><span class="stat-val">142.50</span></div>
+        <div class="stat-chip stat-tickets"><span>🎟️</span><span class="stat-val">3</span></div>
+      </div>
+    </div>
+    <div class="nav-bell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="bell-dot"></div>
+    </div>
+  </div>
+
+  <!-- HORIZONTAL MENU -->
+  <div class="horiz-menu">
+    <div class="menu-search-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <button class="menu-pill active" onclick="switchPage('home')">Home</button>
+    <button class="menu-pill" onclick="switchPage('cashback')">Cashback</button>
+    <button class="menu-pill" onclick="switchPage('giftcards')">Gift Cards</button>
+  </div>
+
+  <!-- ═══ HOME PAGE ═══ -->
+  <div class="page active" id="page-home">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="search-bar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Search brands & earn cashback...">
+      </div>
+      <div class="company-chips" id="home-chips"></div>
+    </div>
+
+    <!-- Journey Teaser (rendered by JS — shows CB + GC progress) -->
+    <div id="home-journey-teaser"></div>
+
+    <!-- S1: Popular Products -->
+    <div class="section-header"><div class="section-title"><div class="icon">⭐</div> Popular Products</div><button class="section-cta">View all ›</button></div>
+    <div class="popular-cards" id="home-popular"></div>
+
+    <!-- S2: Don't Miss Out -->
+    <div class="section-header-2line">
+      <div class="sh2-top">
+        <div class="sh2-title"><div class="icon">🔥</div> Don't Miss Out</div>
+        <button class="section-cta">View all ›</button>
+      </div>
+      <div class="sh2-subtitle"><span class="sub-icon">💰</span> Earn bonus rewards on your first purchases</div>
+    </div>
+    <div class="dmo-section" id="home-dmo"></div>
+
+    <!-- S3: Top Cashback -->
+    <div class="section-header"><div class="section-title"><div class="icon">💸</div> Top Cashback</div><button class="section-cta">View all ›</button></div>
+    <div class="top-cashback-cards" id="home-top-cashback"></div>
+
+    <!-- S4: Today's Top Deals -->
+    <div class="section-header-2line">
+      <div class="sh2-top">
+        <div class="sh2-title"><div class="icon">🏷️</div> Today's Top Deals</div>
+        <button class="section-cta">View all ›</button>
+      </div>
+      <div class="sh2-subtitle"><span class="sub-icon">⭐</span> Hand-picked deals updated daily</div>
+    </div>
+    <div class="todays-deals-section">
+      <div id="home-todays-featured"></div>
+      <div class="todays-deals-grid" id="home-todays-grid"></div>
+    </div>
+
+    <!-- S5: Time-Limited Deals -->
+    <div class="section-header-2line">
+      <div class="sh2-top">
+        <div class="sh2-title"><div class="icon">⏰</div> Time-Limited Deals</div>
+        <button class="section-cta">View all ›</button>
+      </div>
+      <div class="sh2-subtitle"><span class="sub-icon">🔥</span> These deals expire soon — act fast!</div>
+    </div>
+    <div class="time-limited-cards" id="home-time-limited"></div>
+
+    <!-- S6: Gift Cards -->
+    <div class="section-header-2line">
+      <div class="sh2-top">
+        <div class="sh2-title"><div class="icon">🎁</div> Gift Cards</div>
+        <button class="section-cta">View all ›</button>
+      </div>
+      <div class="sh2-subtitle"><span class="sub-icon">💳</span> Earn cashback on gift card purchases</div>
+    </div>
+    <div class="giftcard-home-cards" id="home-giftcards"></div>
+
+    <!-- S7: Previously Shopped -->
+    <div class="section-header"><div class="section-title"><div class="icon">🕐</div> Previously Shopped</div></div>
+    <div class="prev-shopped-row" id="home-prev-shopped"></div>
+
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ═══ CASHBACK PAGE ═══ -->
+  <div class="page" id="page-cashback">
+    <!-- Journey Tracker (rendered by JS based on state) -->
+    <div id="cb-journey-tracker"></div>
+
+    <!-- Featured Carousel (gold-bordered) -->
+    <div class="featured-carousel-wrapper">
+      <div class="featured-carousel" id="cb-featured-carousel"></div>
+    </div>
+
+    <!-- Limited Deals — 2-col grid -->
+    <div class="section-header"><div class="section-title"><div class="icon">⏰</div> Limited Deals</div><button class="section-cta">View all ›</button></div>
+    <div class="grid-cards-2col" id="cb-limited-deals"></div>
+
+    <!-- Boosted Deals -->
+    <div class="boosted-section">
+      <div class="section-header"><div class="section-title"><div class="icon">🚀</div> Boosted Deals</div><button class="section-cta">View all ›</button></div>
+      <div class="boosted-pills">
+        <button class="boosted-pill active">x2</button>
+        <button class="boosted-pill">x3</button>
+        <button class="boosted-pill">x4</button>
+        <button class="boosted-pill">x10</button>
+      </div>
+      <div class="grid-cards-2col" id="cb-boosted-deals"></div>
+    </div>
+
+    <!-- Your Favorites — 2-col h-scroll list cards -->
+    <div class="favorites-section">
+      <div class="section-header"><div class="section-title"><div class="icon">❤️</div> Your Favorites</div><button class="section-cta">View all ›</button></div>
+      <div class="favorites-scroll" id="cb-favorites"></div>
+    </div>
+
+    <!-- Instant Cashback — 2-col wrap -->
+    <div class="section-header"><div class="section-title"><div class="icon">⚡</div> Instant Cashback</div><button class="section-cta">View all ›</button></div>
+    <div class="coupon-cards" id="cb-coupons"></div>
+
+    <!-- Trending Now — 2-row h-scroll -->
+    <div class="trending-section">
+      <div class="section-header"><div class="section-title"><div class="icon">🔥</div> Trending Now</div><button class="section-cta">View all ›</button></div>
+      <div class="trending-info-badge"><span>ℹ️</span> Trending for a reason, users click 20% more on these offers</div>
+      <div class="trending-rows">
+        <div class="trending-row" id="cb-trending-row1"></div>
+        <div class="trending-row" id="cb-trending-row2"></div>
+      </div>
+    </div>
+
+    <!-- More Offers — h-scroll -->
+    <div class="section-header"><div class="section-title"><div class="icon">💎</div> More Offers</div><button class="section-cta">View all ›</button></div>
+    <div class="hscroll-cards" id="cb-more-offers"></div>
+
+    <!-- Categories -->
+    <div class="section-header"><div class="section-title"><div class="icon">📂</div> Categories</div></div>
+    <div class="category-grid">
+      <div class="category-item"><span class="cat-icon">👗</span> Fashion</div>
+      <div class="category-item"><span class="cat-icon">🌴</span> Travel & Vacation</div>
+      <div class="category-item"><span class="cat-icon">📱</span> Tech</div>
+      <div class="category-item"><span class="cat-icon">👶</span> Baby & Children</div>
+      <div class="category-item"><span class="cat-icon">🏠</span> House & Garden</div>
+      <div class="category-item"><span class="cat-icon">🍸</span> Food & Drinks</div>
+      <div class="category-item"><span class="cat-icon">💄</span> Beauty & Health</div>
+      <div class="category-item"><span class="cat-icon">🏋️</span> Sport & Outdoor</div>
+      <div class="category-item"><span class="cat-icon">🎵</span> Culture</div>
+      <div class="category-item"><span class="cat-icon">🎁</span> Gifts & Flowers</div>
+      <div class="category-item"><span class="cat-icon">🚗</span> Car & Moto</div>
+      <div class="category-item"><span class="cat-icon">🐾</span> Pet Supplies</div>
+    </div>
+
+    <!-- All Offers — 3×3 grid -->
+    <div class="section-header"><div class="section-title"><div class="icon">🔍</div> All Offers</div></div>
+    <div class="alloffers-grid" id="cb-alloffers"></div>
+
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ═══ GIFT CARDS PAGE ═══ -->
+  <div class="page" id="page-giftcards">
+
+    <!-- Journey Tracker (rendered by JS based on GC journey state) -->
+    <div id="gc-journey-tracker"></div>
+
+    <!-- Search Bar -->
+    <div id="gc-search-container" style="padding:12px 16px 0"></div>
+
+    <!-- My Gift Cards -->
+    <div class="section-header"><div class="section-title">Meine Geschenkkarten</div><button class="section-cta">›</button></div>
+    <div class="gc-my-cards-scroll" id="gc-my-cards"></div>
+
+    <!-- Featured Carousel -->
+    <div class="gc-featured-wrapper">
+      <div class="gc-featured-carousel" id="gc-featured-carousel"></div>
+      <div class="gc-featured-dots" id="gc-featured-dots"></div>
+    </div>
+
+    <!-- Popular Gift Cards -->
+    <div class="section-header"><div class="section-title"><div class="icon">🔥</div> Beliebte Geschenkkarten</div></div>
+    <div class="gc-popular-grid" id="gc-popular-grid"></div>
+
+    <!-- All Gift Cards -->
+    <div class="section-header"><div class="section-title"><div class="icon">⚡</div> Alle Geschenkkarten</div><span class="gc-count-badge" id="gc-count"></span></div>
+    <div class="gc-all-list" id="gc-all-list"></div>
+
+    <!-- Search Overlay (rendered by JS) -->
+    <div id="gc-overlay-container"></div>
+
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- BOTTOM NAVBAR -->
+  <div class="bottom-nav">
+    <button class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Earn</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Cashback</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>My Offers</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg><span>Cashout</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Rewards</span><div class="nav-tab-badge">3</div></button>
+  </div>
+</div>
+
+</body>
+</html>

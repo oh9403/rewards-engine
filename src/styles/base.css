@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════
+   BASE — Reset, body, app shell, state switcher, utilities
+   ═══════════════════════════════════════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: #0a0a14;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* APP SHELL */
+.app-shell {
+  width: 390px;
+  min-height: 100vh;
+  background: var(--bg-page);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* PAGE CONTAINERS */
+.page { display: none; }
+.page.active { display: block; }
+
+/* STATE SWITCHER (prototype controls) */
+.state-switcher {
+  position: fixed; top: 8px; right: 8px;
+  z-index: 999;
+  display: flex; flex-direction: column; gap: 6px;
+  background: rgba(30,30,46,0.95);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; padding: 8px 10px;
+  backdrop-filter: blur(8px);
+}
+.state-switcher-row {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.state-switcher-label {
+  font-size: 9px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.state-switcher-select {
+  background: var(--bg-card); border: 1px solid var(--border-card);
+  border-radius: 4px; padding: 4px 6px;
+  color: var(--text-primary); font-family: var(--font);
+  font-size: 11px; font-weight: 500;
+  cursor: pointer; outline: none;
+}
+
+/* UTILITY */
+.spacer-lg { height: 40px; }
+.hidden { display: none !important; }
+.placeholder-img {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1e1e2e 0%, #252539 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 24px;
+}

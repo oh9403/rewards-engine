@@ -1,0 +1,31 @@
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS — Extracted from LIVE freecash.com
+   ═══════════════════════════════════════════════════ */
+:root {
+  --bg-page: #141524;
+  --bg-navbar: #141524;
+  --bg-surface: #1e1e2e;
+  --bg-card: #141523;
+  --green: #01d676;
+  --green-10: rgba(1, 214, 118, 0.1);
+  --green-cashback: #2cfc9e;
+  --gold: #ffd70d;
+  --border-card: #45465b;
+  --border-card-gold: #ffd70d;
+  --border-nav: #1e1e2e;
+  --text-primary: #ffffff;
+  --text-secondary: #ccccdd;
+  --text-muted: #7d7d9e;
+  --purple: #7443f1;
+  --purple-dark: #5c21f5;
+  --orange-start: #ff6b35;
+  --orange-end: #ff9f1c;
+  --red: #ff4757;
+  --gold-deal: #d1a400;
+  --gold-deal-banner: #ecc206;
+  --lightblue: #7fd9fa;
+  --green-btn-shadow: #009653;
+  --bg-bottom-nav: #1d1e30;
+  --font: 'Poppins', sans-serif;
+  --radius-card: 12px;
+}

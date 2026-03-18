@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+audit.jsonl
+screenshots/
+uploads/
+.claude/
+.cursor/
+.mcp.json

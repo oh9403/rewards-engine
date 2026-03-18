@@ -1,0 +1,15 @@
+{
+  "name": "vite-plugin-clouddrop",
+  "version": "0.1.0",
+  "description": "Dev overlay that lets you click any element and send its context to Claude",
+  "main": "src/plugin.js",
+  "type": "module",
+  "exports": {
+    ".": "./src/plugin.js"
+  },
+  "keywords": ["vite", "plugin", "claude", "devtools", "react"],
+  "license": "MIT",
+  "peerDependencies": {
+    "vite": ">=4.0.0"
+  }
+}

@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Freecash – Bonus Engine Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS — Extracted from LIVE freecash.com
+   ═══════════════════════════════════════════════════ */
+:root {
+  --bg-page: #141524;
+  --bg-navbar: #141524;
+  --bg-surface: #1e1e2e;
+  --bg-card: #141523;
+  --green: #01d676;
+  --green-10: rgba(1, 214, 118, 0.1);
+  --green-cashback: #2cfc9e;
+  --gold: #ffd70d;
+  --border-card: #45465b;
+  --border-card-gold: #ffd70d;
+  --border-nav: #1e1e2e;
+  --text-primary: #ffffff;
+  --text-secondary: #ccccdd;
+  --text-muted: #7d7d9e;
+  --purple: #7443f1;
+  --purple-dark: #5c21f5;
+  --orange-start: #ff6b35;
+  --orange-end: #ff9f1c;
+  --red: #ff4757;
+  --font: 'Poppins', sans-serif;
+  --radius-card: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: #0a0a14;
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════════
+   APP SHELL
+   ═══════════════════════════════════════════════════ */
+.app-shell {
+  width: 390px;
+  min-height: 100vh;
+  background: var(--bg-page);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════════
+   STATE SWITCHER (prototype control)
+   ═══════════════════════════════════════════════════ */
+.state-switcher {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 9999;
+  background: #1d1e30;
+  border: 1px solid var(--border-nav);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 220px;
+  font-size: 11px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.state-switcher label { font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+.state-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 11px;
+  padding: 6px 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.state-btn:hover { border-color: var(--green); }
+.state-btn.active { background: var(--green-10); border-color: var(--green); color: var(--green); }
+
+/* ═══════════════════════════════════════════════════
+   TOP NAVBAR
+   ═══════════════════════════════════════════════════ */
+.top-navbar {
+  background: var(--bg-navbar);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 16px;
+}
+.nav-stats { display: flex; gap: 8px; }
+.stat-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 100px;
+  font-size: 14px; font-weight: 500;
+}
+.stat-streak { background: linear-gradient(135deg, rgba(255,107,53,0.04), rgba(255,107,53,0.10)); }
+.stat-streak .stat-icon { color: #ff6b35; }
+.stat-earnings { background: linear-gradient(135deg, rgba(1,214,118,0.04), rgba(1,214,118,0.08)); }
+.stat-earnings .stat-val { color: var(--green); }
+.stat-tickets { background: var(--bg-surface); }
+.stat-val { font-weight: 500; }
+.nav-bell {
+  width: 40px; height: 40px; display: flex; align-items: center;
+  justify-content: center; position: relative; cursor: pointer;
+}
+.bell-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+}
+
+/* ═══════════════════════════════════════════════════
+   HORIZONTAL MENU PILLS
+   ═══════════════════════════════════════════════════ */
+.horiz-menu { display: flex; gap: 8px; padding: 16px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.menu-pill {
+  padding: 8px 24px; border-radius: 100px;
+  font-size: 12px; font-weight: 500; line-height: 20px;
+  height: 36px; display: flex; align-items: center;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap; border: none; font-family: var(--font);
+}
+.menu-pill.active { background: var(--green-10); color: var(--green); font-weight: 400; }
+.menu-pill:not(.active) { background: var(--bg-surface); color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════
+   PAGE CONTAINERS
+   ═══════════════════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════════
+   HERO SECTION (Home)
+   ═══════════════════════════════════════════════════ */
+.hero { padding: 24px 16px; }
+.hero-headline {
+  font-size: 20px; font-weight: 600; line-height: 28px;
+  color: var(--text-primary); margin-bottom: 4px;
+}
+.hero-subtitle {
+  font-size: 24px; font-weight: 700; line-height: 32px;
+  background: linear-gradient(90deg, #01d672, #00c8c3);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 16px;
+}
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 32px; padding: 12px 16px;
+  box-shadow: 0 0 6px rgba(255,255,255,0.2);
+  margin-bottom: 16px;
+}
+.search-bar svg { flex-shrink: 0; opacity: 0.5; }
+.search-bar input {
+  background: none; border: none; outline: none;
+  color: var(--text-primary); font-family: var(--font);
+  font-size: 14px; width: 100%;
+}
+.search-bar input::placeholder { color: var(--text-muted); }
+.company-chips {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px;
+}
+.company-chips::-webkit-scrollbar { display: none; }
+.company-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 32px; padding: 6px 12px 6px 6px;
+  white-space: nowrap; font-size: 12px; font-weight: 500;
+}
+.company-chip .chip-logo {
+  width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+  flex-shrink: 0;
+}
+.company-chip .chip-logo img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION HEADER (reusable)
+   ═══════════════════════════════════════════════════ */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; margin-bottom: 12px; margin-top: 24px;
+}
+.section-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 16px; font-weight: 600; line-height: 24px;
+  letter-spacing: 0.32px;
+}
+.section-title .icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.section-cta {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 500; line-height: 18px;
+  letter-spacing: 0.24px; color: var(--text-primary);
+  cursor: pointer; background: none; border: none; font-family: var(--font);
+}
+.section-info {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 16px; margin-bottom: 12px; margin-top: -4px;
+  font-size: 11px; color: var(--text-muted); font-weight: 400;
+}
+
+/* ═══════════════════════════════════════════════════
+   COMMUNICATION SLOT (Home page only)
+   ═══════════════════════════════════════════════════ */
+.comm-slot {
+  margin: 0 16px 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  position: relative;
+  transition: all 0.3s;
+}
+.comm-activation-not-started {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  padding: 20px;
+  position: relative; overflow: hidden;
+}
+.comm-activation-not-started::before {
+  content: '';
+  position: absolute; top: -40px; right: -20px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(1,214,118,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.comm-header { font-size: 18px; font-weight: 600; line-height: 26px; margin-bottom: 4px; }
+.comm-header .green { color: var(--green); }
+.comm-subtext { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-bottom: 16px; }
+.comm-cta-row { display: flex; align-items: center; justify-content: space-between; }
+.comm-cta-btn {
+  background: linear-gradient(46deg, #ffc700 0%, #ffe177 39%, #ffc700 99%); color: #000; font-family: var(--font);
+  font-size: 14px; font-weight: 700; border: none;
+  height: 36px; padding: 0 20px; border-radius: 4px; cursor: pointer;
+}
+.comm-cta-btn.green-btn {
+  background: var(--green);
+}
+.comm-badge {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #06864c, #03c36c, #00ff8b);
+  border: 2px solid #9affd2;
+  box-shadow: 0 0 30px rgba(1,214,118,0.41);
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(45deg);
+  position: relative;
+}
+.comm-badge-inner {
+  font-size: 20px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transform: rotate(-45deg);
+}
+.comm-badge .bonus-tag {
+  position: absolute; top: -8px; right: -12px;
+  background: linear-gradient(30deg, var(--purple), var(--purple-dark));
+  color: #fff; font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 4px;
+  transform: rotate(-45deg);
+}
+.comm-activation-progress {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  padding: 16px 20px;
+}
+.comm-progress-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.comm-progress-label { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.comm-progress-step { font-size: 12px; font-weight: 600; color: var(--green); }
+.comm-progress-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-bottom: 8px; }
+.comm-progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s; }
+.comm-progress-reward { font-size: 12px; color: var(--text-secondary); }
+.comm-progress-reward strong { color: var(--green); font-weight: 600; }
+.comm-campaign {
+  background: linear-gradient(135deg, rgba(116,67,241,0.15), rgba(1,214,118,0.08));
+  border: 1px solid rgba(116,67,241,0.3);
+  padding: 20px; position: relative; overflow: hidden;
+}
+.comm-campaign::after {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(116,67,241,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+.comm-campaign-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(116,67,241,0.2); border: 1px solid rgba(116,67,241,0.4);
+  border-radius: 100px; padding: 4px 10px; font-size: 10px;
+  font-weight: 600; color: #b794f6; margin-bottom: 10px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.comm-campaign-timer {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; color: var(--orange-start);
+  margin-bottom: 4px;
+}
+.comm-campaign .comm-header { font-size: 16px; }
+
+/* ═══════════════════════════════════════════════════
+   SECTION 1: POPULAR PRODUCTS — 173×228 cards, h-scroll
+   ═══════════════════════════════════════════════════ */
+.popular-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.popular-cards::-webkit-scrollbar { display: none; }
+.popular-card {
+  flex-shrink: 0; width: 173px; height: 228px;
+  background: var(--bg-card);
+  border: 1px solid #525266;
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative;
+  scroll-snap-align: start; cursor: pointer;
+}
+.popular-card-img {
+  width: 100%; height: 100%; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.popular-card-logo {
+  position: absolute; top: 11px; left: 11px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.popular-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.popular-card-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 10px 12px 12px;
+  background: linear-gradient(179.4deg, rgba(20,21,35,0.4) 0.38%, rgba(20,21,35,0.9) 81.79%, rgb(20,21,35) 110.71%);
+}
+.popular-card-name {
+  font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.popular-card-price-row {
+  display: flex; align-items: center; gap: 6px;
+}
+.popular-card-price {
+  font-size: 16px; font-weight: 600; color: var(--green);
+}
+.popular-card-old-price {
+  font-size: 12px; color: #8f929c; text-decoration: line-through;
+}
+.popular-card-save {
+  display: inline-flex; align-items: center;
+  background: var(--green-10); padding: 2px 6px;
+  border-radius: 4px; font-size: 10px; font-weight: 600;
+  color: var(--green);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 2: FULL-WIDTH CAROUSEL — 326×258 gold-bordered
+   ═══════════════════════════════════════════════════ */
+.featured-carousel {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+  position: relative;
+}
+.featured-carousel::-webkit-scrollbar { display: none; }
+.featured-card {
+  flex-shrink: 0; width: 326px; height: 258px;
+  background: var(--bg-card);
+  border: 1px solid #fde031;
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative;
+  scroll-snap-align: start;
+}
+.featured-card-img {
+  width: 100%; height: 210px; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.featured-card-logo {
+  position: absolute; top: 12px; left: 12px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.featured-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.featured-card-tag {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(135deg, #ffc700, #ffe177);
+  padding: 6px 10px;
+  border-radius: 0 12px 0 12px;
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: #000;
+}
+.featured-card-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 12px 12px;
+  background: linear-gradient(to bottom, rgba(20,21,35,0) 0%, #141523 11%);
+}
+.featured-card-brand {
+  font-size: 16px; font-weight: 600; letter-spacing: 0.32px; line-height: 24px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.featured-card-reward-row {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 20px; margin-bottom: 2px;
+}
+.featured-card-reward-row .featured-card-reward,
+.featured-card-reward-row .featured-card-old-price {
+  display: flex; align-items: center; gap: 4px;
+}
+.featured-card-reward {
+  font-size: 12px; font-weight: 600; color: #fff; letter-spacing: 0.24px; line-height: 18px;
+}
+.featured-card-old-price {
+  font-size: 12px; color: #8f929c; text-decoration: line-through;
+}
+.featured-card-code-tag {
+  display: inline-flex; align-items: center;
+  background: #00bf66; color: #141523; padding: 2.5px 8px;
+  border-radius: 100px; font-size: 10px; font-weight: 500;
+  margin-left: auto;
+}
+.featured-card-desc {
+  font-size: 12px; color: #bfc1c6; margin-bottom: 4px;
+  letter-spacing: 0.24px; line-height: 18px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.featured-card-cta {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; padding: 9px 14px;
+  background: linear-gradient(154deg, #ffc700 16.7%, #ffe177 42.7%, #ffc700 81.6%, #fff6d6 163.2%);
+  color: #000; font-family: var(--font); font-size: 12px; font-weight: 600;
+  border: none; border-radius: 4px; cursor: pointer;
+  letter-spacing: 0.24px;
+}
+.featured-carousel-wrapper {
+  position: relative; margin-top: 24px;
+}
+.featured-carousel-wrapper::before,
+.featured-carousel-wrapper::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 32px;
+  z-index: 2; pointer-events: none;
+}
+.featured-carousel-wrapper::before {
+  left: 0; background: linear-gradient(to right, #141523, transparent);
+}
+.featured-carousel-wrapper::after {
+  right: 0; background: linear-gradient(to left, #141523, transparent);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 3: QUEST BANNER — GREEN CTA, diamond badge
+   ═══════════════════════════════════════════════════ */
+.quest-banner {
+  margin: 0 16px; padding: 16px 20px;
+  background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.quest-banner::before {
+  content: '';
+  position: absolute; top: -20px; right: 40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(1,214,118,0.12), transparent 70%);
+  pointer-events: none;
+}
+.quest-banner::after {
+  content: '';
+  position: absolute; bottom: -20px; left: 20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(1,214,118,0.08), transparent 70%);
+  pointer-events: none;
+}
+.quest-banner-text { flex: 1; z-index: 1; }
+.quest-banner-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; line-height: 24px; }
+.quest-banner-sub { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-bottom: 12px; }
+.quest-banner-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 16px;
+  background: var(--green);
+  color: #000; font-family: var(--font); font-size: 12px; font-weight: 600;
+  border: none; border-radius: 4px; cursor: pointer;
+}
+.quest-banner-badge {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #06864c, #03c36c, #00ff8b);
+  border: 2px solid #9affd2;
+  box-shadow: 0 0 20px rgba(1,214,118,0.3);
+  display: flex; align-items: center; justify-content: center;
+  transform: rotate(45deg); flex-shrink: 0; z-index: 1;
+  position: relative;
+}
+.quest-badge-val {
+  font-size: 18px; font-weight: 700; color: #fff;
+  transform: rotate(-45deg);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.quest-badge-bonus-tag {
+  position: absolute; top: -6px; right: -10px;
+  background: linear-gradient(30deg, var(--purple), var(--purple-dark));
+  color: #fff; font-size: 8px; font-weight: 700;
+  padding: 2px 5px; border-radius: 3px;
+  transform: rotate(-45deg);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 4: LIMITED DEALS — 2-col grid, 173×228
+   ═══════════════════════════════════════════════════ */
+.grid-cards-2col {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  padding: 0 16px;
+}
+.grid-card {
+  width: 100%; height: 228px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  overflow: hidden; position: relative; cursor: pointer;
+}
+.grid-card.gold-border { border-color: var(--border-card-gold); }
+.grid-card-img {
+  width: 100%; height: 190px; object-fit: cover;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  display: block;
+}
+.grid-card-logo {
+  position: absolute; top: 8px; left: 8px;
+  width: 59px; height: 59px; border-radius: 12px;
+  overflow: hidden; z-index: 2;
+}
+.grid-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.grid-card-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 12px 12px;
+  background: linear-gradient(to bottom, rgba(20,21,35,0) 0%, #141523 15%);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.grid-card-timer {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(136deg, #ffc700 16.7%, #ffe177 42.7%, #ffc700 81.6%, #fff6d6 163.2%);
+  padding: 2.5px 8px; border-radius: 0 12px 0 12px;
+  font-size: 10px; font-weight: 500; color: #141523;
+  letter-spacing: 0.2px; line-height: 15px;
+  z-index: 2; display: flex; align-items: center; gap: 4px;
+}
+.grid-card-code {
+  display: inline-block;
+  background: #00bf66; color: #141523;
+  padding: 2.5px 8px; border-radius: 100px;
+  font-size: 10px; font-weight: 500; margin-bottom: 4px;
+}
+.grid-card-name {
+  font-size: 12px; font-weight: 600; line-height: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.grid-card-reward {
+  font-size: 10px; color: var(--text-secondary); line-height: 16px;
+}
+.grid-card-reward strong { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.view-more-card {
+  width: 100%; height: 228px; background: var(--bg-surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card); overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary);
+}
+.view-more-card .chest { font-size: 40px; }
+
+/* ═══════════════════════════════════════════════════
+   BONUS BADGE on cards
+   ═══════════════════════════════════════════════════ */
+.card-bonus-badge {
+  position: absolute; top: 8px; right: 8px;
+  background: linear-gradient(135deg, var(--green), #00e68a);
+  color: #000; font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 6px;
+  z-index: 2; box-shadow: 0 2px 8px rgba(1,214,118,0.4);
+  display: flex; align-items: center; gap: 3px;
+}
+.card-bonus-badge svg { width: 10px; height: 10px; }
+
+/* ═══════════════════════════════════════════════════
+   SECTION 5: TRENDING — 2-row h-scroll 173×228
+   ═══════════════════════════════════════════════════ */
+.trending-section {
+  background: #141523; padding: 24px 0;
+}
+.trending-section .section-header { padding: 0 16px; margin-bottom: 8px; }
+.trending-info-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(5,159,219,0.1); color: #b7e9fd;
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 10px; font-weight: 500;
+  margin: 0 16px 12px;
+}
+.trending-rows { display: flex; flex-direction: column; gap: 12px; }
+.trending-row {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.trending-row::-webkit-scrollbar { display: none; }
+.trending-row .grid-card {
+  flex-shrink: 0; scroll-snap-align: start; width: 173px;
+}
+.hscroll-cards {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0 16px; scroll-snap-type: x mandatory;
+}
+.hscroll-cards::-webkit-scrollbar { display: none; }
+.hscroll-cards .grid-card {
+  flex-shrink: 0; scroll-snap-align: start; width: 173px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 6: YOUR FAVORITES — 330×74 list cards, 2-col h-scroll
+   ═══════════════════════════════════════════════════ */
+.favorites-section {
+  background: #12121d; border-radius: 12px;
+  padding: 24px 16px; margin: 0 16px; overflow: hidden;
+}
+.favorites-section .section-header { padding: 0; margin-bottom: 12px; }
+.favorites-scroll {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 0;
+}
+.favorites-scroll::-webkit-scrollbar { display: none; }
+.favorites-col {
+  display: flex; flex-direction: column; gap: 24px;
+  flex-shrink: 0;
+}
+.list-card {
+  display: flex; align-items: center;
+  width: 330px; height: 74px;
+  background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card); padding-left: 8px;
+  overflow: hidden; cursor: pointer; position: relative;
+}
+.list-card.gold-border { border-color: #ffc700; }
+.list-card-logo {
+  width: 48px; height: 48px; border-radius: 8px;
+  background: var(--bg-surface); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; margin: 8px;
+}
+.list-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.list-card-details { flex: 1; min-width: 0; padding: 0 8px; }
+.list-card-name { font-size: 12px; font-weight: 400; line-height: 18px; margin-bottom: 2px; }
+.list-card-reward { display: flex; align-items: baseline; gap: 4px; }
+.list-card-reward-label { font-size: 10px; font-weight: 400; color: var(--text-secondary); }
+.list-card-reward-val { font-size: 12px; font-weight: 600; }
+.list-card-tag {
+  display: inline-block; margin-top: 4px;
+  background: #00bf66; color: #fff;
+  padding: 2.5px 8px; border-radius: 100px;
+  font-size: 10px; font-weight: 500;
+}
+.list-card-special-tag {
+  position: absolute; top: 0; right: 100px;
+  background: linear-gradient(135deg, #ffc700, #ffe177);
+  padding: 3px 8px; border-radius: 0 0 8px 8px;
+  font-size: 9px; font-weight: 600; color: #000;
+  display: flex; align-items: center; gap: 3px;
+}
+.list-card-img {
+  width: 100px; height: 74px; object-fit: cover; flex-shrink: 0;
+  background: var(--bg-surface); display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 30%);
+  mask-image: linear-gradient(to right, transparent, black 30%);
+}
+.list-card .card-bonus-badge {
+  top: 6px; right: 106px;
+  font-size: 9px; padding: 2px 6px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 7: INSTANT CASHBACK — 2-col wrap, bg #252539
+   ═══════════════════════════════════════════════════ */
+.coupon-cards { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px; }
+.coupon-card {
+  width: calc(50% - 6px);
+  background: #252539;
+  border-radius: var(--radius-card); padding: 8px;
+  cursor: pointer; position: relative;
+}
+.coupon-card-img {
+  width: 100%; aspect-ratio: 157/95;
+  border-radius: 8px; object-fit: cover;
+  background: var(--bg-card); margin-bottom: 8px;
+  overflow: hidden;
+}
+.coupon-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.coupon-card-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.coupon-card-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.coupon-card-cashback {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.coupon-card-cashback .lightning {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; display: flex; align-items: center; justify-content: center;
+}
+.coupon-card-cashback .pill {
+  background: var(--green-10); padding: 2px 8px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; color: var(--green-cashback);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 9: CATEGORIES — 2-col wrap, exact Figma names
+   ═══════════════════════════════════════════════════ */
+.category-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0 16px;
+}
+.category-item {
+  width: calc(50% - 4px);
+  background: #252539; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card);
+  padding: 16px 12px; display: flex; align-items: center; gap: 12px;
+  opacity: 0.8; cursor: pointer;
+  font-size: 12px; font-weight: 500;
+}
+.category-item .cat-icon {
+  width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION 10: ALL OFFERS — 3×3 grid, 111×175
+   ═══════════════════════════════════════════════════ */
+.alloffers-grid { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px; }
+.alloffers-card {
+  width: 111px; height: 175px;
+  background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-card);
+  overflow: hidden; cursor: pointer; position: relative;
+}
+.alloffers-card-img {
+  width: calc(100% + 2px); height: 140px; object-fit: cover;
+  margin: -1px -1px 0 -1px;
+  background: linear-gradient(135deg, #1e1e2e, #252539);
+  position: relative;
+}
+.alloffers-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.alloffers-card-logo {
+  position: absolute; top: 7px; left: 7px;
+  width: 40px; height: 40px; border-radius: 8px;
+  overflow: hidden; z-index: 2;
+}
+.alloffers-card-logo img { width: 100%; height: 100%; object-fit: cover; }
+.alloffers-card-gradient {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40px;
+  background: linear-gradient(to top, var(--bg-card), transparent);
+}
+.alloffers-card-code {
+  position: absolute; bottom: 38px; left: 6px;
+  display: inline-flex; background: #00bf66; color: #fff;
+  padding: 2px 6px; border-radius: 100px;
+  font-size: 9px; font-weight: 500;
+}
+.alloffers-card-info { padding: 4px 8px 6px; }
+.alloffers-card-name { font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alloffers-card-reward { font-size: 10px; color: var(--text-secondary); }
+.alloffers-card-reward strong { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════
+   CAMPAIGN SECTION (Cashback/Gift Cards pages)
+   ═══════════════════════════════════════════════════ */
+.campaign-section {
+  margin: 16px 16px 0;
+  background: linear-gradient(135deg, rgba(116,67,241,0.08), rgba(1,214,118,0.04));
+  border: 1px solid rgba(116,67,241,0.2);
+  border-radius: var(--radius-card); padding: 16px;
+}
+.campaign-section-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(116,67,241,0.15); border-radius: 100px;
+  padding: 3px 10px; font-size: 10px; font-weight: 600;
+  color: #b794f6; text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.campaign-section-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.campaign-section-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+.campaign-section-timer {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; color: var(--orange-start);
+  margin-bottom: 12px;
+}
+.campaign-cards-row { display: flex; gap: 10px; overflow-x: auto; }
+.campaign-cards-row::-webkit-scrollbar { display: none; }
+.campaign-mini-card {
+  flex-shrink: 0; width: 120px; background: var(--bg-card);
+  border: 1px solid var(--border-card); border-radius: 10px;
+  padding: 8px; position: relative;
+}
+.campaign-mini-card-img {
+  width: 100%; aspect-ratio: 1; border-radius: 6px;
+  background: var(--bg-surface); margin-bottom: 6px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.campaign-mini-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.campaign-mini-card-name { font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+.campaign-mini-card-bonus { font-size: 11px; font-weight: 600; color: var(--green); }
+.campaign-mini-card .card-bonus-badge {
+  top: 4px; right: 4px; font-size: 8px; padding: 2px 5px; border-radius: 4px;
+}
+
+/* ═══════════════════════════════════════════════════
+   PRODUCT PAGE HEADER (Cashback & Gift Cards)
+   ═══════════════════════════════════════════════════ */
+.product-header { padding: 16px 12px; display: flex; align-items: center; gap: 12px; }
+.product-search-icon {
+  width: 35px; height: 35px; border-radius: 50%;
+  background: var(--bg-surface); display: flex;
+  align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+}
+.product-pills { display: flex; gap: 12px; flex: 1; overflow-x: auto; }
+.product-pill {
+  height: 35px; padding: 0 16px; border-radius: 100px;
+  font-size: 14px; font-weight: 400; line-height: 1;
+  display: flex; align-items: center;
+  cursor: pointer; white-space: nowrap;
+  border: none; font-family: var(--font);
+}
+.product-pill.active { background: var(--green-10); color: var(--green); font-weight: 400; }
+.product-pill:not(.active) { background: var(--bg-surface); color: var(--text-primary); }
+
+/* For Cashback/GC pages — 3-col grid used on those pages */
+.grid-cards-3col {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  padding: 0 16px;
+}
+.list-cards-vert { display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
+.list-cards-vert .list-card { width: 100%; }
+
+/* ═══════════════════════════════════════════════════
+   BOTTOM NAVBAR
+   ═══════════════════════════════════════════════════ */
+.bottom-nav {
+  position: sticky; bottom: 0;
+  background: var(--bg-navbar);
+  border-top: 1px solid var(--border-nav);
+  display: flex; width: 390px;
+  height: 75px; z-index: 100;
+}
+.nav-tab {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 12px 0 8px;
+  cursor: pointer; position: relative;
+  color: var(--text-muted); font-size: 10px; font-weight: 500;
+  border: none; background: none; font-family: var(--font);
+}
+.nav-tab.active { color: var(--green); }
+.nav-tab svg { width: 24px; height: 24px; }
+.nav-tab-badge {
+  position: absolute; top: 6px; right: calc(50% - 20px);
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--red); font-size: 9px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; color: #fff;
+}
+
+/* UTILITY */
+.spacer-lg { height: 40px; }
+.hidden { display: none !important; }
+.placeholder-img {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1e1e2e 0%, #252539 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 24px;
+}
+</style>
+</head>
+<body>
+
+<!-- STATE SWITCHER -->
+<div class="state-switcher">
+  <label>Bonus Engine State</label>
+  <button class="state-btn active" onclick="setState('journey-not-started')">🟢 Journey: Not Started</button>
+  <button class="state-btn" onclick="setState('journey-progress-1')">🔵 Journey: 1 of 3 Done</button>
+  <button class="state-btn" onclick="setState('journey-progress-2')">🔵 Journey: 2 of 3 Done</button>
+  <button class="state-btn" onclick="setState('campaign-lieferando')">🟣 Campaign: Lieferando +€3</button>
+  <button class="state-btn" onclick="setState('campaign-global')">🟣 Campaign: Global 2× Cashback</button>
+  <button class="state-btn" onclick="setState('campaign-plus-journey')">⚡ Campaign + Journey Active</button>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+
+  <!-- TOP NAVBAR -->
+  <div class="top-navbar">
+    <div class="nav-left">
+      <div class="avatar">D</div>
+      <div class="nav-stats">
+        <div class="stat-chip stat-streak"><span class="stat-icon">🔥</span><span class="stat-val">7</span></div>
+        <div class="stat-chip stat-earnings"><span class="stat-val" style="color:var(--green)">$</span><span class="stat-val">142.50</span></div>
+        <div class="stat-chip stat-tickets"><span>🎟️</span><span class="stat-val">3</span></div>
+      </div>
+    </div>
+    <div class="nav-bell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="bell-dot"></div>
+    </div>
+  </div>
+
+  <!-- HORIZONTAL MENU -->
+  <div class="horiz-menu">
+    <button class="menu-pill active" onclick="switchPage('home')">All Deals</button>
+    <button class="menu-pill" onclick="switchPage('cashback')">Cashback</button>
+    <button class="menu-pill" onclick="switchPage('giftcards')">Instant Cashback</button>
+  </div>
+
+  <!-- ═══ HOME PAGE ═══ -->
+  <div class="page active" id="page-home">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-headline">Paste a link. Pay less.</div>
+      <div class="hero-subtitle">Cashback, Codes & More!</div>
+      <div class="search-bar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Paste a link or search brand...">
+      </div>
+      <div class="company-chips" id="home-chips"></div>
+    </div>
+
+    <!-- COMMUNICATION SLOT -->
+    <div id="comm-slot-container">
+      <div class="comm-slot comm-activation-not-started" id="comm-journey-not-started">
+        <div class="comm-header">Get <span class="green">+€5</span> on your first cashback</div>
+        <div class="comm-subtext">Shop at any brand & get your bonus</div>
+        <div class="comm-cta-row">
+          <button class="comm-cta-btn">Start Quest</button>
+          <div class="comm-badge"><div class="comm-badge-inner">€5</div><div class="bonus-tag">BONUS</div></div>
+        </div>
+      </div>
+      <div class="comm-slot comm-activation-progress hidden" id="comm-journey-progress-1">
+        <div class="comm-progress-top"><div class="comm-progress-label">Activation Journey</div><div class="comm-progress-step">1 / 3</div></div>
+        <div class="comm-progress-bar"><div class="comm-progress-fill" style="width:33%"></div></div>
+        <div class="comm-progress-reward">Next: <strong>+€4 bonus</strong> on your 2nd cashback</div>
+      </div>
+      <div class="comm-slot comm-activation-progress hidden" id="comm-journey-progress-2">
+        <div class="comm-progress-top"><div class="comm-progress-label">Activation Journey</div><div class="comm-progress-step">2 / 3</div></div>
+        <div class="comm-progress-bar"><div class="comm-progress-fill" style="width:66%"></div></div>
+        <div class="comm-progress-reward">Final: <strong>+€3 bonus</strong> on your 3rd cashback</div>
+      </div>
+      <div class="comm-slot comm-campaign hidden" id="comm-campaign-lieferando">
+        <div class="comm-campaign-badge">⚡ LIMITED TIME</div>
+        <div class="comm-campaign-timer">⏰ Ends in 23h 14m</div>
+        <div class="comm-header">Lieferando: <span class="green">+€3 Extra</span></div>
+        <div class="comm-subtext">Order now & stack your bonus cashback</div>
+        <div class="comm-cta-row">
+          <button class="comm-cta-btn">Shop Now</button>
+          <div class="comm-badge" style="background:radial-gradient(circle at 30% 30%,#5c21f5,#7443f1,#9b6dff);border-color:#c4a8ff;"><div class="comm-badge-inner">+€3</div></div>
+        </div>
+      </div>
+      <div class="comm-slot comm-campaign hidden" id="comm-campaign-global">
+        <div class="comm-campaign-badge">🎉 WEEKEND SPECIAL</div>
+        <div class="comm-campaign-timer">⏰ Ends Sunday 23:59</div>
+        <div class="comm-header">2× Cashback <span class="green">on Everything</span></div>
+        <div class="comm-subtext">All brands, all categories — double your rewards</div>
+        <div class="comm-cta-row"><button class="comm-cta-btn">Explore Deals</button></div>
+      </div>
+      <div class="comm-slot comm-campaign hidden" id="comm-campaign-plus-journey">
+        <div class="comm-campaign-badge">⚡ LIMITED TIME</div>
+        <div class="comm-campaign-timer">⏰ Ends in 23h 14m</div>
+        <div class="comm-header">Lieferando: <span class="green">+€3 Extra</span></div>
+        <div class="comm-subtext">Order now & stack your bonus cashback</div>
+        <div class="comm-cta-row">
+          <button class="comm-cta-btn">Shop Now</button>
+          <div class="comm-badge" style="background:radial-gradient(circle at 30% 30%,#5c21f5,#7443f1,#9b6dff);border-color:#c4a8ff;"><div class="comm-badge-inner">+€3</div></div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+          <div class="comm-progress-top"><div class="comm-progress-label" style="font-size:11px">Journey: 1/3</div><div class="comm-progress-step" style="font-size:11px">+€4 next</div></div>
+          <div class="comm-progress-bar"><div class="comm-progress-fill" style="width:33%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S1: Popular Products -->
+    <div class="section-header"><div class="section-title"><div class="icon">⭐</div> Popular Products</div><button class="section-cta">View all ›</button></div>
+    <div class="popular-cards" id="home-popular"></div>
+
+    <!-- S2: Featured Carousel (gold-bordered) -->
+    <div class="featured-carousel-wrapper">
+      <div class="featured-carousel" id="home-featured-carousel"></div>
+    </div>
+
+    <!-- S3: Quest Banner -->
+    <div class="section-header"><div class="section-title"><div class="icon">🏆</div> Quests</div></div>
+    <div class="quest-banner" id="home-quest-banner">
+      <div class="quest-banner-text">
+        <div class="quest-banner-title">Get <span style="color:var(--green)">+$1</span> on your first cashback</div>
+        <div class="quest-banner-sub">Shop at any brand & get your bonus</div>
+        <button class="quest-banner-cta">Start Quest</button>
+      </div>
+      <div class="quest-banner-badge">
+        <div class="quest-badge-val">$1</div>
+        <div class="quest-badge-bonus-tag">Bonus</div>
+      </div>
+    </div>
+
+    <!-- S4: Limited Deals — 2-col grid -->
+    <div class="section-header"><div class="section-title"><div class="icon">⏰</div> Limited Deals</div><button class="section-cta">View all ›</button></div>
+    <div class="grid-cards-2col" id="home-limited-deals"></div>
+
+    <!-- S5: Trending Now — 2-row h-scroll -->
+    <div class="trending-section">
+      <div class="section-header"><div class="section-title"><div class="icon">🔥</div> Trending Now</div><button class="section-cta">View all ›</button></div>
+      <div class="trending-info-badge"><span>ℹ️</span> Trending for a reason, users click 20% more on these offers</div>
+      <div class="trending-rows">
+        <div class="trending-row" id="home-trending-row1"></div>
+        <div class="trending-row" id="home-trending-row2"></div>
+      </div>
+    </div>
+
+    <!-- S6: Your Favorites — 2-col h-scroll list cards -->
+    <div class="favorites-section">
+      <div class="section-header"><div class="section-title"><div class="icon">❤️</div> Your Favorites</div><button class="section-cta">View all ›</button></div>
+      <div class="favorites-scroll" id="home-favorites"></div>
+    </div>
+
+    <!-- S7: Instant Cashback — 2-col wrap -->
+    <div class="section-header"><div class="section-title"><div class="icon">⚡</div> Instant Cashback</div><button class="section-cta">View all ›</button></div>
+    <div class="coupon-cards" id="home-coupons"></div>
+
+    <!-- S8: More Offers — another h-scroll row -->
+    <div class="section-header"><div class="section-title"><div class="icon">💎</div> More Offers</div><button class="section-cta">View all ›</button></div>
+    <div class="hscroll-cards" id="home-more-offers"></div>
+
+    <!-- S9: Categories -->
+    <div class="section-header"><div class="section-title"><div class="icon">📂</div> Categories</div></div>
+    <div class="category-grid">
+      <div class="category-item"><span class="cat-icon">👗</span> Fashion</div>
+      <div class="category-item"><span class="cat-icon">🌴</span> Travel & Vacation</div>
+      <div class="category-item"><span class="cat-icon">📱</span> Tech</div>
+      <div class="category-item"><span class="cat-icon">👶</span> Baby & Children</div>
+      <div class="category-item"><span class="cat-icon">🏠</span> House & Garden</div>
+      <div class="category-item"><span class="cat-icon">🍸</span> Food & Drinks</div>
+      <div class="category-item"><span class="cat-icon">💄</span> Beauty & Health</div>
+      <div class="category-item"><span class="cat-icon">🏋️</span> Sport & Outdoor</div>
+      <div class="category-item"><span class="cat-icon">🎵</span> Culture</div>
+      <div class="category-item"><span class="cat-icon">🎁</span> Gifts & Flowers</div>
+      <div class="category-item"><span class="cat-icon">🚗</span> Car & Moto</div>
+      <div class="category-item"><span class="cat-icon">🐾</span> Pet Supplies</div>
+    </div>
+
+    <!-- S10: All Offers — 3×3 grid -->
+    <div class="section-header"><div class="section-title"><div class="icon">🔍</div> All Offers</div></div>
+    <div class="alloffers-grid" id="home-alloffers"></div>
+
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ═══ CASHBACK PAGE ═══ -->
+  <div class="page" id="page-cashback">
+    <div class="product-header">
+      <div class="product-search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+      <div class="product-pills">
+        <button class="product-pill active">All</button>
+        <button class="product-pill">Trending</button>
+        <button class="product-pill">Fashion</button>
+        <button class="product-pill">Electronics</button>
+      </div>
+    </div>
+    <div class="campaign-section hidden" id="cb-campaign-section">
+      <div class="campaign-section-badge">⚡ LIMITED CAMPAIGN</div>
+      <div class="campaign-section-title" id="cb-campaign-title"></div>
+      <div class="campaign-section-sub" id="cb-campaign-sub"></div>
+      <div class="campaign-section-timer" id="cb-campaign-timer"></div>
+      <div class="campaign-cards-row" id="cb-campaign-cards"></div>
+    </div>
+    <div class="quest-banner hidden" id="cb-journey-banner" style="margin:16px 16px 0">
+      <div class="quest-banner-text">
+        <div class="quest-banner-title" style="font-size:13px" id="cb-journey-title"></div>
+        <div class="quest-banner-sub" style="font-size:11px">Complete 3 purchases to unlock all bonuses</div>
+      </div>
+      <div class="quest-banner-badge" style="width:40px;height:40px;font-size:14px;border-radius:8px"><div class="quest-badge-val" style="font-size:14px">€4</div></div>
+    </div>
+    <div class="section-header"><div class="section-title"><div class="icon">⭐</div> Featured Stores</div><button class="section-cta">View all ›</button></div>
+    <div class="grid-cards-3col" id="cb-featured"></div>
+    <div class="section-header"><div class="section-title"><div class="icon">💰</div> Top Cashback</div><button class="section-cta">View all ›</button></div>
+    <div class="list-cards-vert" id="cb-top"></div>
+    <div class="section-header"><div class="section-title"><div class="icon">🆕</div> New Stores</div><button class="section-cta">View all ›</button></div>
+    <div class="grid-cards-3col" id="cb-new"></div>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- ═══ GIFT CARDS PAGE ═══ -->
+  <div class="page" id="page-giftcards">
+    <div class="product-header">
+      <div class="product-search-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+      <div class="product-pills">
+        <button class="product-pill active">All</button>
+        <button class="product-pill">Popular</button>
+        <button class="product-pill">Gaming</button>
+        <button class="product-pill">Streaming</button>
+      </div>
+    </div>
+    <div class="campaign-section hidden" id="gc-campaign-section">
+      <div class="campaign-section-badge">⚡ LIMITED CAMPAIGN</div>
+      <div class="campaign-section-title" id="gc-campaign-title"></div>
+      <div class="campaign-section-sub" id="gc-campaign-sub"></div>
+      <div class="campaign-section-timer" id="gc-campaign-timer"></div>
+      <div class="campaign-cards-row" id="gc-campaign-cards"></div>
+    </div>
+    <div class="quest-banner hidden" id="gc-journey-banner" style="margin:16px 16px 0">
+      <div class="quest-banner-text">
+        <div class="quest-banner-title" style="font-size:13px" id="gc-journey-title"></div>
+        <div class="quest-banner-sub" style="font-size:11px">Complete 3 purchases for all bonuses</div>
+      </div>
+      <div class="quest-banner-badge" style="width:40px;height:40px;border-radius:8px"><div class="quest-badge-val" style="font-size:14px">€2</div></div>
+    </div>
+    <div class="section-header"><div class="section-title"><div class="icon">🎁</div> Featured Gift Cards</div><button class="section-cta">View all ›</button></div>
+    <div class="grid-cards-3col" id="gc-featured"></div>
+    <div class="section-header"><div class="section-title"><div class="icon">🔥</div> Popular</div><button class="section-cta">View all ›</button></div>
+    <div class="list-cards-vert" id="gc-popular"></div>
+    <div class="spacer-lg"></div>
+  </div>
+
+  <!-- BOTTOM NAVBAR -->
+  <div class="bottom-nav">
+    <button class="nav-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Earn</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Cashback</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>My Offers</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg><span>Cashout</span></button>
+    <button class="nav-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Rewards</span><div class="nav-tab-badge">3</div></button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// BRAND LOGO DATA URIs
+// ═══════════════════════════════════════════════════
+const brandLogos = {
+  'Amazon DE': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23232F3E"/><text x="100" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="42" fill="%23FFFFFF">amazon</text><path d="M55 105 Q100 135 145 105" stroke="%23FF9900" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M135 95 L145 105 L135 115" stroke="%23FF9900" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="155" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="22" fill="%23FF9900">.de</text></svg>`,
+  'Lieferando': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23FF8000"/><rect x="55" y="50" width="90" height="70" rx="10" fill="white"/><circle cx="80" cy="85" r="5" fill="%23FF8000"/><circle cx="100" cy="85" r="5" fill="%23FF8000"/><circle cx="120" cy="85" r="5" fill="%23FF8000"/><text x="100" y="175" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="white">Lieferando</text></svg>`,
+  'Nike': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23111111"/><path d="M40 120 Q50 90 80 85 Q120 78 170 60 Q130 95 90 110 Q65 118 45 125 Z" fill="white"/></svg>`,
+  'MediaMarkt': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23DF0000"/><text x="100" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="100" fill="white">M</text><text x="100" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="16" fill="%23FFCCCC">MEDIA MARKT</text></svg>`,
+  'Zalando': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23FF6900"/><text x="100" y="130" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="110" fill="white">Z</text></svg>`,
+  'OTTO': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23C82814"/><text x="100" y="115" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="60" fill="white">OTTO</text></svg>`,
+  'About You': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23FF4F5A"/><text x="100" y="90" text-anchor="middle" font-family="Arial,sans-serif" font-weight="300" font-size="26" fill="white">ABOUT</text><text x="100" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="32" fill="white">YOU</text></svg>`,
+  'Booking.com': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23003580"/><text x="100" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="48" fill="white">B.</text><text x="100" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="500" font-size="18" fill="%23AACCFF">booking.com</text></svg>`,
+  'Saturn': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%2300539F"/><circle cx="100" cy="95" r="35" fill="none" stroke="white" stroke-width="6"/><ellipse cx="100" cy="95" rx="60" ry="16" fill="none" stroke="%23FF6600" stroke-width="5" transform="rotate(-25 100 95)"/><text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="20" fill="white">SATURN</text></svg>`,
+  'Douglas': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23006B54"/><text x="100" y="115" text-anchor="middle" font-family="Georgia,serif" font-weight="400" font-size="36" fill="white">DOUGLAS</text></svg>`,
+  'Amazon Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23232F3E"/><text x="100" y="80" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="36" fill="%23FFFFFF">amazon</text><path d="M60 95 Q100 120 140 95" stroke="%23FF9900" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="55" y="120" width="90" height="45" rx="8" fill="none" stroke="%23FF9900" stroke-width="3"/><text x="100" y="150" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="16" fill="%23FF9900">GIFT CARD</text></svg>`,
+  'Steam Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%231B2838"/><circle cx="100" cy="85" r="30" fill="none" stroke="white" stroke-width="5"/><circle cx="100" cy="85" r="8" fill="white"/><line x1="100" y1="115" x2="100" y2="145" stroke="white" stroke-width="5" stroke-linecap="round"/><text x="100" y="175" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="22" fill="white">STEAM</text></svg>`,
+  'Netflix Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23000000"/><text x="100" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="52" fill="%23E50914">N</text><text x="100" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="500" font-size="16" fill="%23E50914">NETFLIX</text></svg>`,
+  'Spotify Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23191414"/><circle cx="100" cy="90" r="42" fill="%231DB954"/><path d="M72 80 Q100 68 128 80" stroke="%23191414" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M78 93 Q100 83 122 93" stroke="%23191414" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M84 106 Q100 98 116 106" stroke="%23191414" stroke-width="4" fill="none" stroke-linecap="round"/><text x="100" y="160" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="%231DB954">Spotify</text></svg>`,
+  'Google Play': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23F1F1F1"/><path d="M70 50 L140 100 L70 150 Z" fill="%234285F4"/><path d="M70 50 L140 100 L105 100 L70 50 Z" fill="%2334A853"/><path d="M70 150 L140 100 L105 100 L70 150 Z" fill="%23EA4335"/><path d="M70 50 L70 150 L105 100 Z" fill="%23FBBC05"/><text x="100" y="180" text-anchor="middle" font-family="Arial,sans-serif" font-weight="500" font-size="16" fill="%23333">Google Play</text></svg>`,
+  'Apple Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23444"/><path d="M100 55 Q108 40 118 48 Q108 48 100 55 Z" fill="white"/><path d="M100 60 Q80 60 75 85 Q72 105 85 125 Q95 140 100 140 Q105 140 115 125 Q128 105 125 85 Q120 60 100 60 Z" fill="white"/><text x="100" y="172" text-anchor="middle" font-family="Arial,sans-serif" font-weight="300" font-size="14" fill="white">Gift Card</text></svg>`,
+  'PlayStation Store': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%23003087"/><text x="100" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="54" fill="white">PS</text><text x="100" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-weight="400" font-size="16" fill="%235C8FDA">STORE</text></svg>`,
+  'IKEA Gift Card': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="24" fill="%230058A3"/><rect x="35" y="50" width="130" height="100" rx="4" fill="%23FFCC00"/><text x="100" y="115" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="50" fill="%230058A3">IKEA</text></svg>`,
+};
+
+const chipLogos = {
+  'Amazon': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="14" fill="%23232F3E"/><text x="14" y="18" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="%23FF9900">a</text></svg>`,
+  'eBay': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="14" fill="%23E53238"/><text x="14" y="18" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="white">e</text></svg>`,
+  'Nike': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="14" fill="%23111"/><path d="M6 17 Q8 11 13 10 Q18 9 24 7 Q19 13 14 15 Q10 16.5 7 18 Z" fill="white"/></svg>`,
+  'Lieferando': `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="14" fill="%23FF8000"/><text x="14" y="19" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="white">L</text></svg>`,
+};
+
+// ═══════════════════════════════════════════════════
+// BRAND DATA
+// ═══════════════════════════════════════════════════
+const brands = {
+  cashback: [
+    { name: 'Amazon DE', code: 'SAVE10', reward: 'up to 8%', hasCampaign: false, price: '€29.99', oldPrice: '€39.99', save: '25%', product: 'Echo Dot 5th Gen', img: 'https://images.unsplash.com/photo-1543512214-318c7553f230?w=400&h=500&fit=crop' },
+    { name: 'Lieferando', code: null, reward: 'up to €5', hasCampaign: true, price: '€12.50', oldPrice: '€18.00', save: '31%', product: 'Pizza Margherita XL', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=500&fit=crop' },
+    { name: 'Nike', code: 'SPORT20', reward: 'up to 12%', hasCampaign: false, price: '€89.99', oldPrice: '€129.99', save: '31%', product: 'Air Max 90', img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=500&fit=crop' },
+    { name: 'MediaMarkt', code: null, reward: 'up to 4%', hasCampaign: false, price: '€499', oldPrice: '€599', save: '17%', product: 'Samsung Galaxy S24', img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=500&fit=crop' },
+    { name: 'Zalando', code: 'ZALA15', reward: 'up to 10%', hasCampaign: false, price: '€45.99', oldPrice: '€69.99', save: '34%', product: 'Levi\'s 501 Jeans', img: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&h=500&fit=crop' },
+    { name: 'OTTO', code: null, reward: 'up to 6%', hasCampaign: false, price: '€199', oldPrice: '€299', save: '33%', product: 'Sofa Cushion Set', img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=500&fit=crop' },
+    { name: 'About You', code: 'AY10', reward: 'up to 8%', hasCampaign: false, price: '€34.99', oldPrice: '€49.99', save: '30%', product: 'Summer Dress Collection', img: 'https://images.unsplash.com/photo-1434389677669-e08b4cda3e4b?w=400&h=500&fit=crop' },
+    { name: 'Booking.com', code: null, reward: 'up to 5%', hasCampaign: false, price: '€120', oldPrice: '€180', save: '33%', product: 'Berlin Hotel Weekend', img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400&h=500&fit=crop' },
+    { name: 'Saturn', code: 'TECH5', reward: 'up to 3%', hasCampaign: false, price: '€349', oldPrice: '€449', save: '22%', product: 'iPad Air M2', img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=500&fit=crop' },
+    { name: 'Douglas', code: null, reward: 'up to 7%', hasCampaign: false, price: '€24.99', oldPrice: '€34.99', save: '29%', product: 'YSL Libre Parfum', img: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=500&fit=crop' },
+  ],
+  giftcards: [
+    { name: 'Amazon Gift Card', code: null, reward: 'up to 3%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?w=400&h=500&fit=crop' },
+    { name: 'Steam Gift Card', code: null, reward: 'up to 5%', hasCampaign: true, img: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=400&h=500&fit=crop' },
+    { name: 'Netflix Gift Card', code: null, reward: 'up to 4%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1574375927938-d5a98e8d6f40?w=400&h=500&fit=crop' },
+    { name: 'Spotify Gift Card', code: null, reward: 'up to 3%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1614680376593-902f74cf0d41?w=400&h=500&fit=crop' },
+    { name: 'Google Play', code: null, reward: 'up to 5%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=400&h=500&fit=crop' },
+    { name: 'Apple Gift Card', code: null, reward: 'up to 2%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1491933382434-500287f9b54b?w=400&h=500&fit=crop' },
+    { name: 'PlayStation Store', code: null, reward: 'up to 4%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=500&fit=crop' },
+    { name: 'IKEA Gift Card', code: null, reward: 'up to 3%', hasCampaign: false, img: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=400&h=500&fit=crop' },
+  ]
+};
+
+// Helper: get logo URL for brand
+function getLogo(name) { return brandLogos[name] || ''; }
+
+// ═══════════════════════════════════════════════════
+// STATE MANAGEMENT
+// ═══════════════════════════════════════════════════
+let currentState = 'journey-not-started';
+let currentPage = 'home';
+
+function setState(state) {
+  currentState = state;
+  document.querySelectorAll('.state-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  render();
+}
+
+function switchPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.horiz-menu .menu-pill').forEach((p, i) => {
+    p.classList.toggle('active', ['home','cashback','giftcards'][i] === page);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  render();
+}
+
+function getStateConfig() {
+  const s = currentState;
+  return {
+    showBonusBadges: true,
+    hasCampaign: s.startsWith('campaign'),
+    hasJourneyProgress: s === 'journey-progress-1' || s === 'journey-progress-2' || s === 'campaign-plus-journey',
+    isLieferandoCampaign: s === 'campaign-lieferando' || s === 'campaign-plus-journey',
+    isGlobalCampaign: s === 'campaign-global',
+    journeyStep: s === 'journey-progress-2' ? 2 : 1,
+  };
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════
+
+// S1: Popular Products — 173×228 with logo, product name, price
+function renderPopularCard(brand, showBonus) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>+BONUS</div>` : '';
+  return `<div class="popular-card">
+    ${bb}
+    <img class="popular-card-img" src="${brand.img}" alt="${brand.product || brand.name}" loading="lazy">
+    <div class="popular-card-logo"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="popular-card-overlay">
+      <div class="popular-card-name">${brand.product || brand.name}</div>
+      <div class="popular-card-price-row">
+        <span class="popular-card-price">${brand.price || brand.reward}</span>
+        ${brand.oldPrice ? `<span class="popular-card-old-price">${brand.oldPrice}</span>` : ''}
+      </div>
+      ${brand.save ? `<div class="popular-card-save">Save ${brand.save}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+// S2: Featured Carousel — 326×258, gold border, timer tag
+function renderFeaturedCard(brand, showBonus) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>+BONUS</div>` : '';
+  const rewardVal = brand.reward.replace('up to ','');
+  return `<div class="featured-card">
+    ${bb}
+    <img class="featured-card-img" src="${brand.img}" alt="${brand.name}" loading="lazy">
+    <div class="featured-card-logo"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="featured-card-tag">⏰ 23:14:02</div>
+    <div class="featured-card-bottom">
+      <div class="featured-card-brand">${brand.name}</div>
+      <div class="featured-card-reward-row">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="featured-card-reward"><span style="font-size:10px;font-weight:400">up to</span> ${rewardVal}</span>
+          ${brand.oldPrice ? `<span class="featured-card-old-price">${brand.oldPrice}</span>` : ''}
+        </div>
+        ${brand.code ? `<span class="featured-card-code-tag">+Code: ${brand.code}</span>` : ''}
+      </div>
+      <div class="featured-card-desc">${rewardVal} cashback + exclusive deals</div>
+      <button class="featured-card-cta">Get up to ${rewardVal} Cashback</button>
+    </div>
+  </div>`;
+}
+
+// S4: Grid card — 2-col on Home, 3-col on subpages
+function renderGridCard(brand, showBonus, isGold) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>+BONUS</div>` : '';
+  const code = brand.code ? `<div class="grid-card-code">+Code: ${brand.code}</div>` : '';
+  const goldClass = isGold ? ' gold-border' : '';
+  const timer = isGold ? `<div class="grid-card-timer">23:14:02</div>` : '';
+  return `<div class="grid-card${goldClass}">
+    ${bb}${timer}
+    <img class="grid-card-img" src="${brand.img}" alt="${brand.name}" loading="lazy">
+    <div class="grid-card-logo"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="grid-card-overlay">${code}<div class="grid-card-name">${brand.name}</div>
+    <div class="grid-card-reward"><span style="font-size:10px">up to</span> <strong>${brand.reward.replace('up to ','')}</strong></div></div></div>`;
+}
+
+// S6: List card — 330×74 for favorites
+function renderListCard(brand, showBonus, isGold) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge"><svg viewBox="0 0 24 24" fill="currentColor" width="8" height="8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>+BONUS</div>` : '';
+  const tag = brand.code ? `<div class="list-card-tag">+Code: ${brand.code}</div>` : '';
+  const goldClass = isGold ? ' gold-border' : '';
+  const specialTag = isGold ? `<div class="list-card-special-tag">⏰ 23:14:02</div>` : '';
+  return `<div class="list-card${goldClass}">${bb}${specialTag}
+    <div class="list-card-logo"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="list-card-details">
+      <div class="list-card-name">${brand.name}</div>
+      <div class="list-card-reward"><span class="list-card-reward-label">up to</span><span class="list-card-reward-val">${brand.reward.replace('up to ','')}</span></div>
+      ${tag}
+    </div>
+    <img class="list-card-img" src="${brand.img}" alt="${brand.name}" loading="lazy"></div>`;
+}
+
+// S7: Coupon/Instant Cashback card
+function renderCouponCard(brand, showBonus) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge" style="top:4px;right:4px;font-size:8px;padding:2px 5px"><svg viewBox="0 0 24 24" fill="currentColor" width="8" height="8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>+BONUS</div>` : '';
+  return `<div class="coupon-card">${bb}
+    <div class="coupon-card-img"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="coupon-card-title">${brand.name}</div>
+    <div class="coupon-card-sub">${brand.code ? 'Online' : 'In-Store'}</div>
+    <div class="coupon-card-cashback">
+      <div class="lightning">⚡</div>
+      <div class="pill">${brand.reward.replace('up to ','')} Cashback</div>
+    </div></div>`;
+}
+
+// S10: All Offers card — 111×175
+function renderAllOffersCard(brand, showBonus) {
+  const logo = getLogo(brand.name);
+  const bb = showBonus ? `<div class="card-bonus-badge" style="top:3px;right:3px;font-size:7px;padding:1px 4px;border-radius:3px">+BONUS</div>` : '';
+  const code = brand.code ? `<div class="alloffers-card-code">+Code: ${brand.code}</div>` : '';
+  return `<div class="alloffers-card">${bb}
+    <div class="alloffers-card-img">
+      <img src="${brand.img}" alt="${brand.name}" style="width:100%;height:100%;object-fit:cover" loading="lazy">
+      <div class="alloffers-card-logo"><img src="${logo}" alt="${brand.name}"></div>
+      ${code}
+      <div class="alloffers-card-gradient"></div>
+    </div>
+    <div class="alloffers-card-info">
+      <div class="alloffers-card-name">${brand.name}</div>
+      <div class="alloffers-card-reward"><span style="font-size:10px">up to</span> <strong>${brand.reward.replace('up to ','')}</strong></div>
+    </div></div>`;
+}
+
+// Campaign mini card (for subpages)
+function renderCampaignMiniCard(brand, bonusText) {
+  const logo = getLogo(brand.name);
+  return `<div class="campaign-mini-card"><div class="card-bonus-badge">${bonusText}</div>
+    <div class="campaign-mini-card-img"><img src="${logo}" alt="${brand.name}"></div>
+    <div class="campaign-mini-card-name">${brand.name}</div><div class="campaign-mini-card-bonus">${bonusText} extra</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// MAIN RENDER
+// ═══════════════════════════════════════════════════
+function render() {
+  const cfg = getStateConfig();
+
+  // Communication slot
+  document.querySelectorAll('#comm-slot-container .comm-slot').forEach(el => el.classList.add('hidden'));
+  const commMap = {
+    'journey-not-started': 'comm-journey-not-started',
+    'journey-progress-1': 'comm-journey-progress-1',
+    'journey-progress-2': 'comm-journey-progress-2',
+    'campaign-lieferando': 'comm-campaign-lieferando',
+    'campaign-global': 'comm-campaign-global',
+    'campaign-plus-journey': 'comm-campaign-plus-journey',
+  };
+  if (commMap[currentState]) document.getElementById(commMap[currentState]).classList.remove('hidden');
+
+  // Company chips with logos
+  const chipData = [
+    { name: 'Amazon', product: 'Samba Adidas II' },
+    { name: 'Nike', product: 'Best Buy' },
+    { name: 'eBay', product: 'Airpods Pro 2' },
+    { name: 'Lieferando', product: 'Pizza Deal' },
+  ];
+  document.getElementById('home-chips').innerHTML = chipData.map(c =>
+    `<div class="company-chip"><div class="chip-logo"><img src="${chipLogos[c.name]}" alt="${c.name}"></div> ${c.product}</div>`
+  ).join('');
+
+  // Quest banner visibility
+  const questBanner = document.getElementById('home-quest-banner');
+  questBanner.classList.toggle('hidden', currentState !== 'journey-not-started');
+
+  // S1: Popular Products — 4 cards, h-scroll
+  document.getElementById('home-popular').innerHTML = brands.cashback.slice(0,4).map((b,i) =>
+    renderPopularCard(b, cfg.showBonusBadges && (cfg.hasCampaign ? b.hasCampaign : i<2))).join('');
+
+  // S2: Featured Carousel — 5 gold cards
+  document.getElementById('home-featured-carousel').innerHTML = brands.cashback.slice(0,5).map((b,i) =>
+    renderFeaturedCard(b, cfg.showBonusBadges && (cfg.hasCampaign ? b.hasCampaign : i<3))).join('');
+
+  // S4: Limited Deals — 2-col, 8 cards + View More
+  document.getElementById('home-limited-deals').innerHTML =
+    brands.cashback.slice(0,8).map((b,i) =>
+      renderGridCard(b, cfg.showBonusBadges && (cfg.hasCampaign ? b.hasCampaign : i<3), true)).join('') +
+    `<div class="view-more-card"><div class="chest">🎁</div>View More Limited Deals</div>`;
+
+  // S5: Trending Now — 2-row h-scroll (4 cards per row)
+  const trendingBrands = brands.cashback.slice(2,10);
+  document.getElementById('home-trending-row1').innerHTML = trendingBrands.slice(0,4).map((b,i) =>
+    renderGridCard(b, cfg.showBonusBadges && i<2, false)).join('');
+  document.getElementById('home-trending-row2').innerHTML = trendingBrands.slice(4,8).map((b,i) =>
+    renderGridCard(b, cfg.showBonusBadges && i<1, false)).join('');
+
+  // S6: Your Favorites — 2-col h-scroll (pairs of list cards)
+  const favBrands = brands.cashback.slice(0,6);
+  const col1 = favBrands.filter((_,i) => i % 2 === 0);
+  const col2 = favBrands.filter((_,i) => i % 2 === 1);
+  document.getElementById('home-favorites').innerHTML =
+    `<div class="favorites-col">${col1.map((b,i) =>
+      renderListCard(b, cfg.showBonusBadges && (cfg.hasCampaign ? b.hasCampaign : i===0), i===0)).join('')}</div>` +
+    `<div class="favorites-col">${col2.map((b,i) =>
+      renderListCard(b, cfg.showBonusBadges && i===0, false)).join('')}</div>`;
+
+  // S7: Instant Cashback — 2-col wrap, 4 cards
+  document.getElementById('home-coupons').innerHTML = brands.cashback.slice(0,4).map((b,i) =>
+    renderCouponCard(b, cfg.showBonusBadges && i<2)).join('');
+
+  // S8: More Offers — h-scroll
+  document.getElementById('home-more-offers').innerHTML = brands.cashback.slice(4,10).concat(brands.cashback.slice(0,2)).map((b,i) =>
+    renderGridCard(b, cfg.showBonusBadges && i<2, false)).join('');
+
+  // S10: All Offers — 3×3 grid, 9 cards
+  document.getElementById('home-alloffers').innerHTML = brands.cashback.slice(0,9).map((b,i) =>
+    renderAllOffersCard(b, cfg.showBonusBadges && i<3)).join('');
+
+  // ═══ CASHBACK PAGE ═══
+  const cbC = document.getElementById('cb-campaign-section');
+  const cbJ = document.getElementById('cb-journey-banner');
+  if (cfg.isLieferandoCampaign) {
+    cbC.classList.remove('hidden');
+    document.getElementById('cb-campaign-title').textContent = 'Lieferando: +€3 Extra Cashback';
+    document.getElementById('cb-campaign-sub').textContent = 'Stack your bonus on top of regular cashback';
+    document.getElementById('cb-campaign-timer').innerHTML = '⏰ Ends in 23h 14m';
+    document.getElementById('cb-campaign-cards').innerHTML =
+      brands.cashback.filter(b=>b.hasCampaign).map(b=>renderCampaignMiniCard(b,'+€3')).join('') +
+      renderCampaignMiniCard(brands.cashback[0],'+€2') + renderCampaignMiniCard(brands.cashback[2],'+€1');
+  } else if (cfg.isGlobalCampaign) {
+    cbC.classList.remove('hidden');
+    document.getElementById('cb-campaign-title').textContent = '2× Cashback on Everything';
+    document.getElementById('cb-campaign-sub').textContent = 'Double your savings — all brands included';
+    document.getElementById('cb-campaign-timer').innerHTML = '⏰ Ends Sunday 23:59';
+    document.getElementById('cb-campaign-cards').innerHTML = brands.cashback.slice(0,4).map(b=>renderCampaignMiniCard(b,'2×')).join('');
+  } else { cbC.classList.add('hidden'); }
+
+  if (cfg.hasJourneyProgress) {
+    cbJ.classList.remove('hidden');
+    const bonus = cfg.journeyStep===1?'€4':'€3', ord = cfg.journeyStep===1?'2nd':'3rd';
+    document.getElementById('cb-journey-title').innerHTML = `${ord} cashback → <span style="color:var(--green)">+${bonus} bonus</span>`;
+    cbJ.querySelector('.quest-badge-val').textContent = bonus;
+  } else { cbJ.classList.add('hidden'); }
+
+  document.getElementById('cb-featured').innerHTML = brands.cashback.slice(0,6).map((b,i) =>
+    renderGridCard(b, cfg.showBonusBadges && (cfg.hasCampaign ? b.hasCampaign : i<3), i<4)).join('');
+  document.getElementById('cb-top').innerHTML = brands.cashback.slice(0,4).map((b,i) =>
+    renderListCard(b, cfg.showBonusBadges && i<2, i===0)).join('');
+  document.getElementById('cb-new').innerHTML = brands.cashback.slice(4,8).map(b =>
+    renderGridCard(b, false, false)).join('');
+
+  // ═══ GIFT CARDS PAGE ═══
+  const gcC = document.getElementById('gc-campaign-section');
+  const gcJ = document.getElementById('gc-journey-banner');
+  if (cfg.isGlobalCampaign) {
+    gcC.classList.remove('hidden');
+    document.getElementById('gc-campaign-title').textContent = '2× Gift Card Cashback';
+    document.getElementById('gc-campaign-sub').textContent = 'Double savings on select brands';
+    document.getElementById('gc-campaign-timer').innerHTML = '⏰ Ends Sunday 23:59';
+    document.getElementById('gc-campaign-cards').innerHTML = brands.giftcards.slice(0,3).map(b=>renderCampaignMiniCard(b,'2×')).join('');
+  } else { gcC.classList.add('hidden'); }
+
+  if (cfg.hasJourneyProgress) {
+    gcJ.classList.remove('hidden');
+    const bonus = cfg.journeyStep===1?'€2':'€1', ord = cfg.journeyStep===1?'2nd':'3rd';
+    document.getElementById('gc-journey-title').innerHTML = `${ord} gift card → <span style="color:var(--green)">+${bonus} bonus</span>`;
+    gcJ.querySelector('.quest-badge-val').textContent = bonus;
+  } else { gcJ.classList.add('hidden'); }
+
+  document.getElementById('gc-featured').innerHTML = brands.giftcards.slice(0,6).map((b,i) =>
+    renderGridCard(b, cfg.showBonusBadges && i<2, i<4)).join('');
+  document.getElementById('gc-popular').innerHTML = brands.giftcards.slice(0,4).map((b,i) =>
+    renderListCard(b, cfg.showBonusBadges && i<1, i===0)).join('');
+}
+
+render();
+</script>
+</body>
+</html>
